@@ -751,7 +751,7 @@ export async function streamRosterCsv(
 ): Promise<void> {
   if (!mongoose.isValidObjectId(eventId)) return;
 
-  const cursor = Registration.find({ eventId })
+  const cursor = Registration.find({ eventId, status: { $ne: 'withdrawn' } })
     .populate<{ leaderId: { _id: mongoose.Types.ObjectId; name: string } }>('leaderId', 'name')
     .populate<{ members: Array<IMember & { userId: { _id: mongoose.Types.ObjectId; name: string } }> }>(
       'members.userId', 'name',

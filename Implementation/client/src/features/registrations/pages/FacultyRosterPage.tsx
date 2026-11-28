@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useRoster, useDownloadRosterCsv } from '../hooks/useRegistration';
 import { AppBar }    from '@/components/layout/AppBar';
@@ -55,16 +56,16 @@ function RosterRow({ reg }: { reg: Registration }) {
 
       {/* Members summary */}
       {reg.type === 'team' && (
-        <div className="flex items-center gap-3 px-1">
-          <span className="font-label-sm text-[9px] text-primary">
+        <div className="flex items-center gap-3 px-1 min-w-0">
+          <span className="font-label-sm text-[9px] text-primary shrink-0">
             {confirmed} confirmed
           </span>
           {pending > 0 && (
-            <span className="font-label-sm text-[9px] text-amber-600">
+            <span className="font-label-sm text-[9px] text-amber-600 shrink-0">
               {pending} pending
             </span>
           )}
-          <span className="font-label-sm text-[9px] text-on-surface-variant">
+          <span className="font-label-sm text-[9px] text-on-surface-variant truncate min-w-0">
             {reg.members.map(m => m.name).join(', ')}
           </span>
         </div>
@@ -89,14 +90,18 @@ function RosterRow({ reg }: { reg: Registration }) {
 export default function FacultyRosterPage() {
   const navigate  = useNavigate();
   const { id: eventId = '' } = useParams<{ id: string }>();
+  const [showWithdrawn, setShowWithdrawn] = useState(false);
 
   const { data, isLoading, isError } = useRoster(eventId);
   const { mutate: download, isPending: isDownloading } = useDownloadRosterCsv(eventId);
 
-  const submitted = data?.items.filter(r => r.status === 'submitted').length ?? 0;
-  const locked    = data?.items.filter(r => r.status === 'locked').length ?? 0;
-  const teams     = data?.items.filter(r => r.type === 'team').length ?? 0;
-  const total     = data?.items.length ?? 0;
+  const activeItems    = data?.items.filter(r => r.status !== 'withdrawn') ?? [];
+  const withdrawnItems = data?.items.filter(r => r.status === 'withdrawn') ?? [];
+
+  const submitted = activeItems.filter(r => r.status === 'submitted').length;
+  const locked    = activeItems.filter(r => r.status === 'locked').length;
+  const teams     = activeItems.filter(r => r.type === 'team').length;
+  const total     = activeItems.length;
 
   return (
     <div className="min-h-screen bg-surface text-on-surface flex flex-col pb-20">
@@ -167,16 +172,16 @@ export default function FacultyRosterPage() {
         {!isLoading && !isError && total === 0 && (
           <div className="text-center py-12">
             <span className="material-symbols-outlined text-[48px] text-outline">group_off</span>
-            <p className="font-title-sm text-base text-on-surface mt-3">No registrations yet</p>
+            <p className="font-title-sm text-base text-on-surface mt-3">No active registrations yet</p>
             <p className="font-body-sm text-sm text-on-surface-variant mt-1">
               Students who register will appear here.
             </p>
           </div>
         )}
 
-        {!isLoading && !isError && total > 0 && (
+        {!isLoading && !isError && activeItems.length > 0 && (
           <div className="flex flex-col gap-2">
-            {data!.items.map(reg => (
+            {activeItems.map(reg => (
               <RosterRow key={reg.id} reg={reg} />
             ))}
             {data!.hasMore && (
@@ -184,6 +189,23 @@ export default function FacultyRosterPage() {
                 Scroll — more registrations exist (use CSV export for full data)
               </p>
             )}
+          </div>
+        )}
+
+        {!isLoading && !isError && withdrawnItems.length > 0 && (
+          <div className="flex flex-col gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => setShowWithdrawn(prev => !prev)}
+              className="self-center font-label-sm text-[11px] text-on-surface-variant hover:text-primary transition-colors"
+            >
+              {showWithdrawn
+                ? `Hide withdrawn (${withdrawnItems.length})`
+                : `Show withdrawn (${withdrawnItems.length})`}
+            </button>
+            {showWithdrawn && withdrawnItems.map(reg => (
+              <RosterRow key={reg.id} reg={reg} />
+            ))}
           </div>
         )}
       </main>
