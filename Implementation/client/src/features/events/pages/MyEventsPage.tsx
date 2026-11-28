@@ -1,5 +1,9 @@
 import { useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { useMyEvents } from '../hooks/useMyEvents';
+import { useDeleteEvent } from '../hooks/useCreateEvent';
+import { EVENTS_QUERY_KEY } from '../hooks/useEvents';
+import { publishEvent } from '../api/events.api';
 import { useAuth } from '@/features/auth/context/AuthContext';
 import { AppBar } from '@/components/layout/AppBar';
 import { BottomNav } from '@/components/layout/BottomNav';
@@ -135,9 +139,23 @@ interface MyEventRowProps {
 }
 
 function MyEventRow({ event, onEdit, onView }: MyEventRowProps) {
+  const qc = useQueryClient();
+  const { mutateAsync: deleteEvent } = useDeleteEvent();
+
   const isDraft     = event.status === 'draft';
   const isPublished = event.status === 'published';
   const isClosed    = event.status === 'registration_closed' || event.status === 'concluded' || event.status === 'archived';
+
+  async function handlePublish() {
+    await publishEvent(event.id);
+    void qc.invalidateQueries({ queryKey: [EVENTS_QUERY_KEY] });
+  }
+
+  async function handleDelete() {
+    const label = isDraft ? 'discard this draft' : 'delete this event';
+    if (!window.confirm(`Are you sure you want to ${label}? This cannot be undone.`)) return;
+    await deleteEvent(event.id);
+  }
 
   const statusConfig: Record<EventStatus, { label: string; bg: string }> = {
     draft:                { label: 'Draft',         bg: 'bg-surface-container-high text-on-surface-variant' },
@@ -210,7 +228,7 @@ function MyEventRow({ event, onEdit, onView }: MyEventRowProps) {
         {isDraft && (
           <button
             id={`my-event-publish-${event.id}`}
-            onClick={() => {}}
+            onClick={handlePublish}
             className="flex-1 h-9 rounded-lg bg-primary text-on-primary font-label-lg text-xs font-bold flex items-center justify-center gap-1 shadow-sm hover:opacity-90 active:scale-95 transition-all"
           >
             <span className="material-symbols-outlined text-[14px]">publish</span>
@@ -225,6 +243,15 @@ function MyEventRow({ event, onEdit, onView }: MyEventRowProps) {
             </span>
           </div>
         )}
+
+        <button
+          id={`my-event-delete-${event.id}`}
+          onClick={handleDelete}
+          title={isDraft ? 'Discard Draft' : 'Delete Event'}
+          className="h-9 px-2.5 rounded-lg bg-error-container/30 text-error hover:bg-error-container/60 transition-all active:scale-95 flex items-center justify-center shrink-0"
+        >
+          <span className="material-symbols-outlined text-[16px]">delete</span>
+        </button>
       </div>
     </article>
   );

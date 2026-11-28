@@ -4,6 +4,7 @@ import { useEvent } from '../hooks/useEvent';
 import { useUpdateEvent } from '../hooks/useUpdateEvent';
 import { usePublishEvent } from '../hooks/usePublishEvent';
 import { useCloseEvent } from '../hooks/useCloseEvent';
+import { useDeleteEvent } from '../hooks/useCreateEvent';
 import type { UpdateEventInput, RegistrationMode, Coordinator } from '../types';
 import { AppBar } from '@/components/layout/AppBar';
 import { EventTypeBadge } from '../components/EventStatusBadge';
@@ -23,6 +24,7 @@ export default function FacultyEditEventPage() {
   const { mutateAsync: updateEvent,  isPending: isSaving }    = useUpdateEvent(id!);
   const { mutateAsync: publishEvent, isPending: isPublishing } = usePublishEvent(id!);
   const { mutateAsync: closeEvent,   isPending: isClosing }   = useCloseEvent(id!);
+  const { mutateAsync: deleteEvent,  isPending: isDeleting }  = useDeleteEvent();
 
   const [form, setForm]   = useState<UpdateEventInput>({});
   const [coordinators, setCoordinators] = useState<Coordinator[]>([{ name: '', phone: '' }]);
@@ -149,6 +151,19 @@ export default function FacultyEditEventPage() {
     }
   }
 
+  async function handleDelete() {
+    if (!event) return;
+    const label = event.status === 'draft' ? 'discard this draft' : 'delete this event';
+    if (!window.confirm(`Are you sure you want to ${label}? This cannot be undone.`)) return;
+    setError(''); setSuccess('');
+    try {
+      await deleteEvent(event.id);
+      navigate('/events/my');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to delete event.');
+    }
+  }
+
   if (isLoading || !event) {
     return (
       <div className="min-h-screen bg-background pt-14 animate-pulse px-4">
@@ -212,18 +227,30 @@ export default function FacultyEditEventPage() {
         {!isClosed && (
           <div className="flex gap-3 mb-5">
             {isDraft && (
-              <button
-                id="publish-btn"
-                type="button"
-                disabled={isPublishing}
-                onClick={handlePublish}
-                className="flex-1 h-11 rounded-xl bg-primary text-on-primary font-label-lg text-sm font-bold shadow-md hover:opacity-90 active:scale-[0.99] transition-all flex items-center justify-center gap-2 disabled:opacity-60"
-              >
-                {isPublishing
-                  ? <><span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span> Publishing…</>
-                  : <><span className="material-symbols-outlined text-[18px]">publish</span> Publish Now</>
-                }
-              </button>
+              <>
+                <button
+                  id="discard-draft-btn"
+                  type="button"
+                  disabled={isDeleting || isPublishing}
+                  onClick={handleDelete}
+                  className="h-11 px-4 rounded-xl bg-error-container/40 text-error font-label-lg text-sm font-semibold hover:bg-error-container/70 active:scale-[0.99] transition-all flex items-center justify-center gap-1.5 disabled:opacity-60"
+                >
+                  <span className="material-symbols-outlined text-[18px]">delete</span>
+                  {isDeleting ? 'Discarding…' : 'Discard Draft'}
+                </button>
+                <button
+                  id="publish-btn"
+                  type="button"
+                  disabled={isPublishing || isDeleting}
+                  onClick={handlePublish}
+                  className="flex-1 h-11 rounded-xl bg-primary text-on-primary font-label-lg text-sm font-bold shadow-md hover:opacity-90 active:scale-[0.99] transition-all flex items-center justify-center gap-2 disabled:opacity-60"
+                >
+                  {isPublishing
+                    ? <><span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span> Publishing…</>
+                    : <><span className="material-symbols-outlined text-[18px]">publish</span> Publish Now</>
+                  }
+                </button>
+              </>
             )}
             {isPublished && (
               <button
@@ -540,20 +567,35 @@ export default function FacultyEditEventPage() {
             </div>
           </div>
 
-          {/* Save button */}
-          {!isClosed && (
+          {/* Save & Delete buttons */}
+          <div className="flex flex-col gap-3">
+            {!isClosed && (
+              <button
+                type="submit"
+                id="save-changes-btn"
+                disabled={isSaving || isDeleting}
+                className="w-full py-3.5 rounded-xl bg-surface-container-low text-on-surface font-label-lg text-sm font-bold hover:bg-surface-container transition-all active:scale-[0.99] flex items-center justify-center gap-2 disabled:opacity-60 border border-outline-variant/30"
+              >
+                {isSaving
+                  ? <><span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span> Saving…</>
+                  : <><span className="material-symbols-outlined text-[18px]">save</span> Save Changes</>
+                }
+              </button>
+            )}
+
             <button
-              type="submit"
-              id="save-changes-btn"
-              disabled={isSaving}
-              className="w-full py-3.5 rounded-xl bg-surface-container-low text-on-surface font-label-lg text-sm font-bold hover:bg-surface-container transition-all active:scale-[0.99] flex items-center justify-center gap-2 disabled:opacity-60 border border-outline-variant/30"
+              type="button"
+              id="delete-event-btn"
+              disabled={isDeleting || isSaving || isPublishing}
+              onClick={handleDelete}
+              className="w-full py-3 rounded-xl bg-error-container/30 text-error font-label-lg text-sm font-semibold hover:bg-error-container/60 transition-all active:scale-[0.99] flex items-center justify-center gap-2 disabled:opacity-60"
             >
-              {isSaving
-                ? <><span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span> Saving…</>
-                : <><span className="material-symbols-outlined text-[18px]">save</span> Save Changes</>
-              }
+              <span className="material-symbols-outlined text-[18px]">delete</span>
+              {isDeleting
+                ? (isDraft ? 'Discarding Draft…' : 'Deleting Event…')
+                : (isDraft ? 'Discard Draft' : 'Delete Event')}
             </button>
-          )}
+          </div>
         </form>
       </div>
     </div>
