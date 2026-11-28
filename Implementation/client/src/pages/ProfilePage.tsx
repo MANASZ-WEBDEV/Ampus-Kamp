@@ -122,7 +122,7 @@ export default function ProfilePage() {
   function handleSave() {
     const trimmedPhone = editState.phone.trim();
     updateMutation.mutate({
-      skills:       isFaculty ? undefined : editState.skills,
+      skills:       editState.skills,
       phone:        trimmedPhone || null,
       allowInvites: editState.allowInvites,
       gender:       editState.gender,
@@ -286,7 +286,7 @@ export default function ProfilePage() {
                   )}
                 </div>
 
-                {/* Skills row */}
+                {/* Skills (students) / Subjects & Expertise (faculty) row */}
                 <div className="mt-4 flex flex-wrap items-center gap-2">
                   {skills.length > 0 ? (
                     skills.map(s => (
@@ -298,53 +298,57 @@ export default function ProfilePage() {
                       </span>
                     ))
                   ) : (
-                    <span className="text-sm text-on-surface-variant italic">No skills yet</span>
+                    <span className="text-sm text-on-surface-variant italic">
+                      {isFaculty ? 'No subjects added yet' : 'No skills yet'}
+                    </span>
                   )}
                   <button
                     onClick={openEditModal}
                     className="flex items-center gap-1 px-2.5 py-1 rounded-full text-primary text-sm hover:bg-primary/10 transition-colors"
                   >
                     <span className="material-symbols-outlined text-[15px]">add</span>
-                    Edit skills
+                    {isFaculty ? 'Edit subjects' : 'Edit skills'}
                   </button>
                 </div>
               </div>
             </div>
 
-            {/* Phone visibility toggle row */}
-            <div className="mt-5 pt-4 border-t border-outline-variant/20 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-[18px] text-primary">shield_person</span>
-                <div>
-                  <span className="text-sm font-medium text-on-surface">Share phone on team connect</span>
-                  <p className="text-xs text-on-surface-variant mt-0.5">
-                    {profile?.phoneVisible
-                      ? 'On: Phone shared with teammates after a mutual accept.'
-                      : 'Off: Phone stays hidden. Teammates can reach you by email.'}
-                  </p>
+            {/* Phone visibility toggle row (students only — team connect) */}
+            {!isFaculty && (
+              <div className="mt-5 pt-4 border-t border-outline-variant/20 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <span className="material-symbols-outlined text-[18px] text-primary">shield_person</span>
+                  <div>
+                    <span className="text-sm font-medium text-on-surface">Share phone on team connect</span>
+                    <p className="text-xs text-on-surface-variant mt-0.5">
+                      {profile?.phoneVisible
+                        ? 'On: Phone shared with teammates after a mutual accept.'
+                        : 'Off: Phone stays hidden. Teammates can reach you by email.'}
+                    </p>
+                  </div>
                 </div>
-              </div>
-              <button
-                role="switch"
-                aria-checked={profile?.phoneVisible}
-                onClick={() => {
-                  const next = !profile?.phoneVisible;
-                  authApi.updateMe({ phoneVisible: next }).then(() => {
-                    queryClient.invalidateQueries({ queryKey: ['me'] });
-                    showToast(next ? 'Phone now visible to accepted teammates' : 'Phone hidden');
-                  });
-                }}
-                className={`relative inline-flex h-7 w-12 flex-shrink-0 cursor-pointer rounded-full transition-colors duration-200 ${
-                  profile?.phoneVisible ? 'bg-primary' : 'bg-surface-container-high'
-                }`}
-              >
-                <span
-                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200 mt-1 ${
-                    profile?.phoneVisible ? 'translate-x-6' : 'translate-x-1'
+                <button
+                  role="switch"
+                  aria-checked={profile?.phoneVisible}
+                  onClick={() => {
+                    const next = !profile?.phoneVisible;
+                    authApi.updateMe({ phoneVisible: next }).then(() => {
+                      queryClient.invalidateQueries({ queryKey: ['me'] });
+                      showToast(next ? 'Phone now visible to accepted teammates' : 'Phone hidden');
+                    });
+                  }}
+                  className={`relative inline-flex h-7 w-12 flex-shrink-0 cursor-pointer rounded-full transition-colors duration-200 ${
+                    profile?.phoneVisible ? 'bg-primary' : 'bg-surface-container-high'
                   }`}
-                />
-              </button>
-            </div>
+                >
+                  <span
+                    className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200 mt-1 ${
+                      profile?.phoneVisible ? 'translate-x-6' : 'translate-x-1'
+                    }`}
+                  />
+                </button>
+              </div>
+            )}
           </div>
         </div>
 
@@ -663,40 +667,44 @@ export default function ProfilePage() {
                 </p>
               </div>
 
-              {/* Skills (students only) */}
-              {!isFaculty && (
-                <div>
-                  <label className="text-sm font-semibold text-on-surface mb-2 block">Skills</label>
-                  <div className="flex gap-2 mb-2">
-                    <input
-                      value={skillInput}
-                      onChange={e => setSkillInput(e.target.value)}
-                      onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), addSkill())}
-                      placeholder="e.g. React, Python… then Enter"
-                      className="flex-1 px-4 py-3 rounded-xl bg-surface-container-low text-on-surface text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
-                    />
-                    <button
-                      onClick={addSkill}
-                      className="px-4 py-3 rounded-xl bg-primary-container text-on-primary text-sm font-semibold hover:opacity-90"
-                    >
-                      Add
-                    </button>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {editState.skills.map(s => (
-                      <div
-                        key={s}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-container-low text-on-surface text-sm"
-                      >
-                        <span>{s}</span>
-                        <button onClick={() => removeSkill(s)} className="text-outline hover:text-error transition-colors">
-                          <span className="material-symbols-outlined text-[14px]">close</span>
-                        </button>
-                      </div>
-                    ))}
-                  </div>
+              {/* Skills (students) / Subjects & Expertise (faculty) */}
+              <div>
+                <label className="text-sm font-semibold text-on-surface mb-2 block">
+                  {isFaculty ? 'Subjects & Expertise' : 'Skills'}
+                </label>
+                <div className="flex gap-2 mb-2">
+                  <input
+                    value={skillInput}
+                    onChange={e => setSkillInput(e.target.value)}
+                    onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), addSkill())}
+                    placeholder={
+                      isFaculty
+                        ? 'e.g. Operating Systems, Machine Learning, AWS… then Enter'
+                        : 'e.g. React, Python… then Enter'
+                    }
+                    className="flex-1 px-4 py-3 rounded-xl bg-surface-container-low text-on-surface text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  />
+                  <button
+                    onClick={addSkill}
+                    className="px-4 py-3 rounded-xl bg-primary-container text-on-primary text-sm font-semibold hover:opacity-90"
+                  >
+                    Add
+                  </button>
                 </div>
-              )}
+                <div className="flex flex-wrap gap-2">
+                  {editState.skills.map(s => (
+                    <div
+                      key={s}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-container-low text-on-surface text-sm"
+                    >
+                      <span>{s}</span>
+                      <button onClick={() => removeSkill(s)} className="text-outline hover:text-error transition-colors">
+                        <span className="material-symbols-outlined text-[14px]">close</span>
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
 
               {/* Allow invites */}
               <div className="flex items-center justify-between">
@@ -705,7 +713,9 @@ export default function ProfilePage() {
                     {isFaculty ? 'Allow student messages' : 'Allow team invites'}
                   </span>
                   <p className="text-xs text-on-surface-variant mt-0.5">
-                    Others can send you join requests &amp; invitations.
+                    {isFaculty
+                      ? 'Students can reach out regarding events or mentorship.'
+                      : 'Others can send you join requests & invitations.'}
                   </p>
                 </div>
                 <button
