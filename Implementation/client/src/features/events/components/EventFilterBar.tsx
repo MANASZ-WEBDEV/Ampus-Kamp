@@ -93,7 +93,7 @@ export function EventFilterBar({
       {isStudent && (
         <div className="flex items-center gap-2 overflow-x-auto px-4 pb-2.5 scrollbar-hide">
           {/* Branch label */}
-          <span className="font-label-sm text-[10px] text-on-surface-variant uppercase tracking-wider shrink-0">
+          <span className="font-label-sm text-xs text-on-surface-variant uppercase tracking-wider shrink-0">
             Branch
           </span>
 
@@ -104,7 +104,7 @@ export function EventFilterBar({
                 key={b}
                 id={`filter-branch-${b}`}
                 onClick={() => onBranchToggle(b)}
-                className={`inline-flex px-3 py-1 rounded-full font-label-sm text-[11px] font-bold whitespace-nowrap shrink-0 transition-all duration-150 active:scale-95 ${
+                className={`inline-flex px-3 py-1 rounded-full font-label-sm text-xs font-bold whitespace-nowrap shrink-0 transition-all duration-150 active:scale-95 ${
                   active
                     ? 'bg-secondary-container text-on-secondary-container shadow-sm'
                     : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high'
@@ -117,7 +117,7 @@ export function EventFilterBar({
 
           {/* Year divider */}
           <span className="w-px h-4 bg-outline-variant/50 shrink-0 mx-0.5" />
-          <span className="font-label-sm text-[10px] text-on-surface-variant uppercase tracking-wider shrink-0">Yr</span>
+          <span className="font-label-sm text-xs text-on-surface-variant uppercase tracking-wider shrink-0">Yr</span>
 
           {YEAR_OPTIONS.map(y => {
             const active = selectedYears.includes(y);

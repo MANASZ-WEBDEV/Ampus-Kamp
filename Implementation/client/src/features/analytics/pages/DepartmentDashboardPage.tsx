@@ -103,18 +103,18 @@ export default function DepartmentDashboardPage() {
         <div className="px-4 py-4 border-b border-outline-variant/10">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
-              <span className="font-label-lg text-[11px] font-black text-on-primary">CIP</span>
+              <span className="font-label-lg text-xs font-black text-on-primary">CIP</span>
             </div>
             <div>
               <div className="font-label-lg text-[12px] font-bold text-on-surface leading-none">CIP</div>
-              <div className="font-label-sm text-[9px] text-outline uppercase tracking-wider">Institutional Core</div>
+              <div className="font-label-sm text-xs text-outline uppercase tracking-wider">Institutional Core</div>
             </div>
           </div>
         </div>
 
         {/* Section label */}
         <div className="px-4 pt-4 pb-1">
-          <span className="font-label-sm text-[9px] text-outline uppercase tracking-widest">Academic Leadership</span>
+          <span className="font-label-sm text-xs text-outline uppercase tracking-widest">Academic Leadership</span>
         </div>
 
         {/* Nav */}
@@ -129,7 +129,7 @@ export default function DepartmentDashboardPage() {
               <span className="material-symbols-outlined text-[18px]">{item.icon}</span>
               <span className="flex-1 leading-tight">{item.label}</span>
               {item.badge > 0 && (
-                <span className={`px-1.5 py-0.5 rounded-full font-label-sm text-[10px] font-bold ${
+                <span className={`px-1.5 py-0.5 rounded-full font-label-sm text-xs font-bold ${
                   item.active ? 'bg-on-primary/20 text-on-primary' : 'bg-error-container text-on-error-container'
                 }`}>{item.badge}</span>
               )}
@@ -139,10 +139,10 @@ export default function DepartmentDashboardPage() {
 
         {/* Bottom dept info */}
         <div className="m-3 p-3 rounded-xl bg-surface-container border border-outline-variant/10">
-          <div className="font-label-sm text-[10px] text-outline uppercase tracking-wider mb-1">CSE Department</div>
+          <div className="font-label-sm text-xs text-outline uppercase tracking-wider mb-1">CSE Department</div>
           <div className="flex items-center justify-between mb-1.5">
-            <span className="font-label-md text-[11px] text-on-surface">NIRF Target Q2</span>
-            <span className="font-label-md text-[11px] text-primary font-bold">88%</span>
+            <span className="font-label-md text-xs text-on-surface">NIRF Target Q2</span>
+            <span className="font-label-md text-xs text-primary font-bold">88%</span>
           </div>
           <div className="w-full h-1.5 bg-surface-container-high rounded-full">
             <div className="h-1.5 bg-primary rounded-full" style={{ width: '88%' }} />
@@ -192,7 +192,7 @@ export default function DepartmentDashboardPage() {
               <div className="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label-md text-[12px] font-bold">SR</div>
               <div>
                 <div className="font-label-md text-[12px] text-on-surface font-semibold leading-none">Prof. S. Ranganathan, Ph.D.</div>
-                <div className="font-label-sm text-[10px] text-on-surface-variant">Head of Department, CSE</div>
+                <div className="font-label-sm text-xs text-on-surface-variant">Head of Department, CSE</div>
               </div>
             </div>
           </div>
@@ -205,11 +205,11 @@ export default function DepartmentDashboardPage() {
           <div className="rounded-2xl bg-gradient-to-br from-primary/5 via-surface-container-lowest to-secondary/5 border border-outline-variant/10 p-6">
             {/* Status bar */}
             <div className="flex items-center gap-3 mb-4 flex-wrap">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-label-sm text-[11px] font-semibold">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-label-sm text-xs font-semibold">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                 Live NIRF / NAAC Tier-1 Node
               </span>
-              <span className="font-label-sm text-[11px] text-on-surface-variant flex items-center gap-1.5">
+              <span className="font-label-sm text-xs text-on-surface-variant flex items-center gap-1.5">
                 <span className="material-symbols-outlined text-[14px]">sync</span>
                 Accreditation Metric Sync: 10 mins ago
               </span>
@@ -271,38 +271,38 @@ export default function DepartmentDashboardPage() {
             {/* KPI 1: Verified Certificates */}
             <div className="bg-surface-container-lowest rounded-xl p-4 shadow-sm flex flex-col gap-1">
               <div className="flex items-center justify-between mb-1">
-                <span className="font-label-sm text-[10px] text-outline uppercase tracking-wider">Verified Certificates</span>
+                <span className="font-label-sm text-xs text-outline uppercase tracking-wider">Verified Certificates</span>
                 <span className="material-symbols-outlined text-[18px] text-outline">workspace_premium</span>
               </div>
               <div className="flex items-end gap-1.5">
                 <span className="font-headline-lg text-[2rem] font-bold text-on-surface leading-none">482</span>
-                <span className="font-label-sm text-[11px] text-emerald-700 font-semibold mb-0.5">↑ +18%</span>
+                <span className="font-label-sm text-xs text-emerald-700 font-semibold mb-0.5">↑ +18%</span>
               </div>
-              <p className="font-label-sm text-[10px] text-on-surface-variant">vs last semester • 94.2% audit accuracy</p>
+              <p className="font-label-sm text-xs text-on-surface-variant">vs last semester • 94.2% audit accuracy</p>
               <div className="mt-1">
                 {/* Mini sparkline */}
                 <svg width="100%" height="24" viewBox="0 0 80 24" preserveAspectRatio="none">
                   <polyline points="0,20 15,16 30,12 45,8 60,10 80,4" fill="none" stroke="hsl(var(--md-sys-color-primary))" strokeWidth="1.5" strokeLinecap="round" />
                 </svg>
               </div>
-              <span className="font-label-sm text-[10px] text-outline">NAAC 5.3.3</span>
+              <span className="font-label-sm text-xs text-outline">NAAC 5.3.3</span>
             </div>
 
             {/* KPI 2: Student Participation */}
             <div className="bg-surface-container-lowest rounded-xl p-4 shadow-sm flex flex-col gap-1">
               <div className="flex items-center justify-between mb-1">
-                <span className="font-label-sm text-[10px] text-outline uppercase tracking-wider">Student Participation</span>
+                <span className="font-label-sm text-xs text-outline uppercase tracking-wider">Student Participation</span>
                 <span className="material-symbols-outlined text-[18px] text-outline">groups</span>
               </div>
               <div className="flex items-end gap-1.5">
                 <span className="font-headline-lg text-[2rem] font-bold text-on-surface leading-none">74.6%</span>
-                <span className="font-label-sm text-[11px] text-primary font-semibold mb-0.5">+6.2% QoQ</span>
+                <span className="font-label-sm text-xs text-primary font-semibold mb-0.5">+6.2% QoQ</span>
               </div>
-              <p className="font-label-sm text-[10px] text-on-surface-variant">612 of 820 eligible CSE students active</p>
+              <p className="font-label-sm text-xs text-on-surface-variant">612 of 820 eligible CSE students active</p>
               <div className="mt-2">
                 <div className="flex items-center justify-between mb-0.5">
-                  <span className="font-label-sm text-[9px] text-outline">Threshold Target: 70%</span>
-                  <span className="font-label-sm text-[9px] text-emerald-700 font-semibold">+4.6% Surpassed</span>
+                  <span className="font-label-sm text-xs text-outline">Threshold Target: 70%</span>
+                  <span className="font-label-sm text-xs text-emerald-700 font-semibold">+4.6% Surpassed</span>
                 </div>
                 <div className="w-full h-1.5 bg-surface-container rounded-full">
                   <div className="h-1.5 bg-emerald-500 rounded-full" style={{ width: '74.6%' }} />
@@ -313,34 +313,34 @@ export default function DepartmentDashboardPage() {
             {/* KPI 3: Contests & Hackathons */}
             <div className="bg-surface-container-lowest rounded-xl p-4 shadow-sm flex flex-col gap-1">
               <div className="flex items-center justify-between mb-1">
-                <span className="font-label-sm text-[10px] text-outline uppercase tracking-wider">Contests &amp; Hackathons</span>
+                <span className="font-label-sm text-xs text-outline uppercase tracking-wider">Contests &amp; Hackathons</span>
                 <span className="material-symbols-outlined text-[18px] text-outline">emoji_events</span>
               </div>
               <div className="flex items-end gap-1.5">
                 <span className="font-headline-lg text-[2rem] font-bold text-on-surface leading-none">86</span>
-                <span className="font-label-sm text-[11px] text-tertiary font-semibold mb-0.5">Live Competitions</span>
+                <span className="font-label-sm text-xs text-tertiary font-semibold mb-0.5">Live Competitions</span>
               </div>
-              <p className="font-label-sm text-[10px] text-on-surface-variant">38 National • 12 Inter-Coll. • 36 Local</p>
+              <p className="font-label-sm text-xs text-on-surface-variant">38 National • 12 Inter-Coll. • 36 Local</p>
               <div className="flex items-center gap-2 mt-1">
-                <span className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-label-sm text-[10px] font-bold">14 Podiums</span>
-                <span className="px-1.5 py-0.5 rounded bg-secondary-container/40 text-secondary font-label-sm text-[10px] font-bold">22 Finalists</span>
+                <span className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-label-sm text-xs font-bold">14 Podiums</span>
+                <span className="px-1.5 py-0.5 rounded bg-secondary-container/40 text-secondary font-label-sm text-xs font-bold">22 Finalists</span>
               </div>
             </div>
 
             {/* KPI 4: Activity Points Pool */}
             <div className="bg-surface-container-lowest rounded-xl p-4 shadow-sm flex flex-col gap-1">
               <div className="flex items-center justify-between mb-1">
-                <span className="font-label-sm text-[10px] text-outline uppercase tracking-wider">Activity Points Pool</span>
+                <span className="font-label-sm text-xs text-outline uppercase tracking-wider">Activity Points Pool</span>
                 <span className="material-symbols-outlined text-[18px] text-outline">trophy</span>
               </div>
               <div className="flex items-end gap-1.5">
                 <span className="font-headline-lg text-[2rem] font-bold text-on-surface leading-none">1,840</span>
-                <span className="font-label-sm text-[11px] text-on-surface-variant mb-0.5">Pts Earned</span>
+                <span className="font-label-sm text-xs text-on-surface-variant mb-0.5">Pts Earned</span>
               </div>
-              <p className="font-label-sm text-[10px] text-on-surface-variant">Avg 3.8 pts/student • Institutional Rank #1</p>
+              <p className="font-label-sm text-xs text-on-surface-variant">Avg 3.8 pts/student • Institutional Rank #1</p>
               <div className="flex items-center justify-between mt-1">
-                <span className="font-label-sm text-[10px] text-primary">⚡ Lead: +240 vs ECE</span>
-                <span className="font-label-sm text-[10px] text-outline">AY CAP: 2,500</span>
+                <span className="font-label-sm text-xs text-primary">⚡ Lead: +240 vs ECE</span>
+                <span className="font-label-sm text-xs text-outline">AY CAP: 2,500</span>
               </div>
             </div>
           </div>
@@ -353,9 +353,9 @@ export default function DepartmentDashboardPage() {
               <div className="flex items-start justify-between">
                 <div>
                   <h2 className="font-headline-sm text-[15px] text-on-surface font-bold">Participation &amp; Achievements by Track</h2>
-                  <p className="font-body-sm text-[11px] text-on-surface-variant">Actual completed verified credentials vs semester targets</p>
+                  <p className="font-body-sm text-xs text-on-surface-variant">Actual completed verified credentials vs semester targets</p>
                 </div>
-                <div className="flex items-center gap-3 font-label-sm text-[10px] text-on-surface-variant">
+                <div className="flex items-center gap-3 font-label-sm text-xs text-on-surface-variant">
                   <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-primary inline-block" />Actual Verified</span>
                   <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-surface-container-high inline-block" />Department Target</span>
                 </div>
@@ -369,7 +369,7 @@ export default function DepartmentDashboardPage() {
                         <span className="material-symbols-outlined text-[15px] text-on-surface-variant">{t.icon}</span>
                         <span className="font-label-md text-[12px] text-on-surface">{t.label}</span>
                       </div>
-                      <div className="font-label-sm text-[11px] text-on-surface-variant">
+                      <div className="font-label-sm text-xs text-on-surface-variant">
                         <span className="font-semibold text-on-surface">{t.students} students</span>
                         {' '}<span className="text-primary font-bold">{t.pct}%</span>
                         {' '}/ {t.target} tgt
@@ -386,11 +386,11 @@ export default function DepartmentDashboardPage() {
 
               {/* Special Focus footer */}
               <div className="flex items-center justify-between pt-2 border-t border-outline-variant/10">
-                <div className="flex items-center gap-1.5 font-label-sm text-[11px] text-on-surface-variant">
+                <div className="flex items-center gap-1.5 font-label-sm text-xs text-on-surface-variant">
                   <span className="material-symbols-outlined text-[14px] text-secondary">auto_awesome</span>
                   <span><span className="font-semibold text-on-surface">Special Focus:</span> IoT &amp; Hardware tracks scheduled for faculty-mentored lab sprint in March.</span>
                 </div>
-                <button className="font-label-md text-[11px] text-primary hover:underline whitespace-nowrap">Configure Targets</button>
+                <button className="font-label-md text-xs text-primary hover:underline whitespace-nowrap">Configure Targets</button>
               </div>
             </div>
 
@@ -399,9 +399,9 @@ export default function DepartmentDashboardPage() {
               <div className="flex items-start justify-between">
                 <div>
                   <h2 className="font-headline-sm text-[15px] text-on-surface font-bold">Activity Points Trajectory</h2>
-                  <p className="font-body-sm text-[11px] text-on-surface-variant">Month-over-month verification volume &amp; credential surges</p>
+                  <p className="font-body-sm text-xs text-on-surface-variant">Month-over-month verification volume &amp; credential surges</p>
                 </div>
-                <span className="font-label-sm text-[10px] text-outline">AY 25-26</span>
+                <span className="font-label-sm text-xs text-outline">AY 25-26</span>
               </div>
 
               {/* Chart */}
@@ -412,14 +412,14 @@ export default function DepartmentDashboardPage() {
               {/* Stats under chart */}
               <div className="grid grid-cols-2 gap-3 pt-2 border-t border-outline-variant/10">
                 <div>
-                  <div className="font-label-sm text-[10px] text-outline uppercase tracking-wider mb-0.5">Quarterly Delta</div>
+                  <div className="font-label-sm text-xs text-outline uppercase tracking-wider mb-0.5">Quarterly Delta</div>
                   <div className="font-headline-sm text-[18px] font-bold text-on-surface">+340 Pts</div>
-                  <div className="font-label-sm text-[10px] text-emerald-700">+23% vs Q2</div>
+                  <div className="font-label-sm text-xs text-emerald-700">+23% vs Q2</div>
                 </div>
                 <div>
-                  <div className="font-label-sm text-[10px] text-outline uppercase tracking-wider mb-0.5">Accreditation Peak</div>
+                  <div className="font-label-sm text-xs text-outline uppercase tracking-wider mb-0.5">Accreditation Peak</div>
                   <div className="font-headline-sm text-[18px] font-bold text-on-surface">Nov 2025</div>
-                  <div className="font-label-sm text-[10px] text-on-surface-variant">148 Verifications</div>
+                  <div className="font-label-sm text-xs text-on-surface-variant">148 Verifications</div>
                 </div>
               </div>
             </div>
@@ -432,7 +432,7 @@ export default function DepartmentDashboardPage() {
             <div className="lg:col-span-4 bg-surface-container-lowest rounded-xl p-5 shadow-sm flex flex-col gap-4">
               <div className="flex items-center justify-between">
                 <h2 className="font-headline-sm text-[15px] text-on-surface font-bold">Year-wise Student Cohorts</h2>
-                <span className="font-label-sm text-[11px] text-on-surface-variant">3 Batches Enrolled</span>
+                <span className="font-label-sm text-xs text-on-surface-variant">3 Batches Enrolled</span>
               </div>
               <div className="flex flex-col gap-4">
                 {YEAR_COHORTS.map(c => (
@@ -440,7 +440,7 @@ export default function DepartmentDashboardPage() {
                     <DonutRing pct={c.pct} color={c.ringColor} size={56} />
                     <div className="flex-1">
                       <div className="font-label-md text-[13px] text-on-surface font-semibold">{c.year}</div>
-                      <div className="font-label-sm text-[10px] text-on-surface-variant">{c.squads} Active Squads • {c.activity}</div>
+                      <div className="font-label-sm text-xs text-on-surface-variant">{c.squads} Active Squads • {c.activity}</div>
                     </div>
                     <div className="text-right flex-shrink-0">
                       <div className="font-label-lg text-[13px] text-on-surface font-bold">{c.enrolled} / {c.total}</div>
@@ -452,9 +452,9 @@ export default function DepartmentDashboardPage() {
               {/* NAAC Coordinator */}
               <div className="pt-3 border-t border-outline-variant/10">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label-sm text-[11px] font-bold flex-shrink-0">PK</div>
+                  <div className="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label-sm text-xs font-bold flex-shrink-0">PK</div>
                   <div>
-                    <div className="font-label-sm text-[10px] text-outline uppercase tracking-wider">NAAC Criterion 5 Coordinator</div>
+                    <div className="font-label-sm text-xs text-outline uppercase tracking-wider">NAAC Criterion 5 Coordinator</div>
                     <div className="font-label-md text-[12px] text-on-surface font-semibold">Dr. Priya K. (Associate Professor, CSE)</div>
                   </div>
                 </div>
@@ -466,9 +466,9 @@ export default function DepartmentDashboardPage() {
               <div className="flex items-start justify-between">
                 <div>
                   <h2 className="font-headline-sm text-[15px] text-on-surface font-bold">Recent Department Verifications</h2>
-                  <p className="font-body-sm text-[11px] text-on-surface-variant">Real-time faculty evaluations approved toward institutional repository</p>
+                  <p className="font-body-sm text-xs text-on-surface-variant">Real-time faculty evaluations approved toward institutional repository</p>
                 </div>
-                <div className="flex items-center gap-1 font-label-sm text-[11px] text-on-surface-variant">
+                <div className="flex items-center gap-1 font-label-sm text-xs text-on-surface-variant">
                   <span>Showing latest 5 of 482</span>
                   <button className="text-primary hover:underline ml-1">View All</button>
                 </div>
@@ -480,7 +480,7 @@ export default function DepartmentDashboardPage() {
                   <thead>
                     <tr className="bg-surface-container">
                       {['Student & Roll', 'Credential / Milestone', 'Track', 'Faculty Evaluator', 'Points', 'Status'].map(h => (
-                        <th key={h} className="px-3 py-2 text-left font-label-sm text-[10px] text-outline uppercase tracking-wider whitespace-nowrap">{h}</th>
+                        <th key={h} className="px-3 py-2 text-left font-label-sm text-xs text-outline uppercase tracking-wider whitespace-nowrap">{h}</th>
                       ))}
                     </tr>
                   </thead>
@@ -489,18 +489,18 @@ export default function DepartmentDashboardPage() {
                       <tr key={row.student} className="hover:bg-surface-container-low transition-colors">
                         <td className="px-3 py-3">
                           <div className="font-label-md text-[12px] text-on-surface font-semibold">{row.student}</div>
-                          <div className="font-label-sm text-[10px] text-on-surface-variant">{row.roll}</div>
+                          <div className="font-label-sm text-xs text-on-surface-variant">{row.roll}</div>
                         </td>
                         <td className="px-3 py-3">
-                          <div className="font-body-sm text-[11px] text-on-surface truncate max-w-[160px]">{row.cred}</div>
+                          <div className="font-body-sm text-xs text-on-surface truncate max-w-[160px]">{row.cred}</div>
                         </td>
                         <td className="px-3 py-3">
-                          <span className={`px-2 py-0.5 rounded font-label-sm text-[10px] font-semibold ${row.trackCls}`}>{row.track}</span>
+                          <span className={`px-2 py-0.5 rounded font-label-sm text-xs font-semibold ${row.trackCls}`}>{row.track}</span>
                         </td>
-                        <td className="px-3 py-3 font-body-sm text-[11px] text-on-surface-variant whitespace-nowrap">{row.evaluator}</td>
+                        <td className="px-3 py-3 font-body-sm text-xs text-on-surface-variant whitespace-nowrap">{row.evaluator}</td>
                         <td className="px-3 py-3 font-label-md text-[12px] text-primary font-bold">{row.pts}</td>
                         <td className="px-3 py-3">
-                          <span className="flex items-center gap-1 text-emerald-700 font-label-sm text-[11px] font-semibold">
+                          <span className="flex items-center gap-1 text-emerald-700 font-label-sm text-xs font-semibold">
                             <span className="material-symbols-outlined text-[14px]">verified</span>{row.status}
                           </span>
                         </td>
@@ -511,12 +511,12 @@ export default function DepartmentDashboardPage() {
               </div>
 
               {/* Record footer */}
-              <div className="flex items-center justify-between font-label-sm text-[10px] text-on-surface-variant pt-1 border-t border-outline-variant/10">
+              <div className="flex items-center justify-between font-label-sm text-xs text-on-surface-variant pt-1 border-t border-outline-variant/10">
                 <div className="flex items-center gap-1.5">
                   <span className="material-symbols-outlined text-[13px] text-emerald-600">verified</span>
                   All sign-offs verified and recorded in the academic repository
                 </div>
-                <div className="font-code-sm text-[10px]">Record Status: Verified</div>
+                <div className="font-code-sm text-xs">Record Status: Verified</div>
               </div>
             </div>
           </div>

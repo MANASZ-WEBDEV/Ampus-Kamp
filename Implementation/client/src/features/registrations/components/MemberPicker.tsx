@@ -120,7 +120,7 @@ export function MemberPicker({
               key={p.id}
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full
                          bg-primary/10 border border-primary/20 text-primary
-                         font-label-sm text-[11px]"
+                         font-label-sm text-xs"
             >
               <span
                 className="material-symbols-outlined text-[13px]"
@@ -196,7 +196,7 @@ export function MemberPicker({
               >
                 {/* Avatar */}
                 <div className="w-7 h-7 rounded-full bg-primary/15 flex items-center
-                                justify-center shrink-0 text-primary font-bold text-[11px]">
+                                justify-center shrink-0 text-primary font-bold text-xs">
                   {person.name.charAt(0).toUpperCase()}
                 </div>
 
@@ -213,7 +213,7 @@ export function MemberPicker({
 
                 {/* Invite status */}
                 {!person.allowInvites ? (
-                  <span className="text-[11px] text-on-surface-variant shrink-0">
+                  <span className="text-xs text-on-surface-variant shrink-0">
                     Invites off
                   </span>
                 ) : (

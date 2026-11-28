@@ -55,7 +55,7 @@ export function TeamPostCard({ post, onRequestToJoin, disabledLabel }: TeamPostC
 
         {/* Status chip */}
         <span className={`flex items-center gap-1 px-2 py-0.5 rounded-full border
-                          font-label-sm text-[10px] font-medium shrink-0 ${cfg.chip}`}>
+                          font-label-sm text-xs font-medium shrink-0 ${cfg.chip}`}>
           <span className="material-symbols-outlined text-[12px]">{cfg.icon}</span>
           {cfg.label}
         </span>
@@ -75,7 +75,7 @@ export function TeamPostCard({ post, onRequestToJoin, disabledLabel }: TeamPostC
             <span
               key={role}
               className="px-2 py-0.5 rounded-lg bg-secondary/10 text-secondary
-                         font-label-sm text-[10px] font-medium"
+                         font-label-sm text-xs font-medium"
             >
               {role}
             </span>
@@ -93,7 +93,7 @@ export function TeamPostCard({ post, onRequestToJoin, disabledLabel }: TeamPostC
             style={{ width: `${spotsBar}%` }}
           />
         </div>
-        <span className="font-label-sm text-[11px] text-on-surface-variant whitespace-nowrap">
+        <span className="font-label-sm text-xs text-on-surface-variant whitespace-nowrap">
           {post.spotsLeft}/{post.spotsTotal} spot{post.spotsTotal !== 1 ? 's' : ''} left
         </span>
       </div>
@@ -134,7 +134,7 @@ export function TeamPostCard({ post, onRequestToJoin, disabledLabel }: TeamPostC
 
         {post.isOwner && (
           <span className="flex items-center gap-1 px-2 py-1 rounded-lg bg-surface-container
-                           font-label-sm text-[10px] text-on-surface-variant">
+                           font-label-sm text-xs text-on-surface-variant">
             <span className="material-symbols-outlined text-[12px]">person</span>
             Your post
           </span>

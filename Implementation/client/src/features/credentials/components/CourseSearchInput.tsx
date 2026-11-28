@@ -137,7 +137,7 @@ export function CourseSearchInput({ value, onSelect }: Props) {
               </span>
               <div className="min-w-0">
                 <p className="text-sm font-medium text-on-surface truncate">{course.name}</p>
-                <p className="text-[11px] text-on-surface-variant mt-0.5">
+                <p className="text-xs text-on-surface-variant mt-0.5">
                   {course.issuer}
                   {course.code ? ` · ${course.code}` : ''}
                   {' · '}
@@ -146,7 +146,7 @@ export function CourseSearchInput({ value, onSelect }: Props) {
               </div>
               {course.verificationMethod === 'issuer_qr' && (
                 <span className="ml-auto shrink-0 px-1.5 py-0.5 rounded-md bg-tertiary/10 text-tertiary
-                                 text-[10px] font-semibold uppercase tracking-wide">
+                                 text-xs font-semibold uppercase tracking-wide">
                   QR
                 </span>
               )}
@@ -174,7 +174,7 @@ export function CourseSearchInput({ value, onSelect }: Props) {
             </span>
             <div>
               <p className="text-sm font-medium text-on-surface">Other / Not listed</p>
-              <p className="text-[11px] text-on-surface-variant">
+              <p className="text-xs text-on-surface-variant">
                 Will go to admin queue for manual review
               </p>
             </div>
@@ -188,18 +188,18 @@ export function CourseSearchInput({ value, onSelect }: Props) {
                         bg-primary/8 border border-primary/20 w-fit">
           <span className="material-symbols-outlined text-[14px] text-primary"
                 style={{ fontVariationSettings: "'FILL' 1" }}>verified</span>
-          <span className="text-[11px] font-semibold text-primary">{value.issuer}</span>
-          <span className="text-[11px] text-on-surface-variant">·</span>
-          <span className="text-[11px] text-on-surface">{value.name}</span>
+          <span className="text-xs font-semibold text-primary">{value.issuer}</span>
+          <span className="text-xs text-on-surface-variant">·</span>
+          <span className="text-xs text-on-surface">{value.name}</span>
         </div>
       )}
       {isOtherSelected && (
         <div className="mt-2 flex items-center gap-2 px-3 py-1.5 rounded-lg
                         bg-secondary/8 border border-secondary/20 w-fit">
           <span className="material-symbols-outlined text-[14px] text-secondary">help_outline</span>
-          <span className="text-[11px] font-semibold text-secondary">Other</span>
-          <span className="text-[11px] text-on-surface-variant">—</span>
-          <span className="text-[11px] text-on-surface">Admin review queue</span>
+          <span className="text-xs font-semibold text-secondary">Other</span>
+          <span className="text-xs text-on-surface-variant">—</span>
+          <span className="text-xs text-on-surface">Admin review queue</span>
         </div>
       )}
     </div>

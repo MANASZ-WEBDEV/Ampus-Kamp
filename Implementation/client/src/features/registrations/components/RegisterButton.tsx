@@ -104,7 +104,7 @@ export function RegisterButton({
 
         {/* For team-only events: no team yet? Surface the Looking flow instead */}
         {requiresTeam && (
-          <p className="text-center font-label-sm text-[10px] text-on-surface-variant mt-1">
+          <p className="text-center font-label-sm text-xs text-on-surface-variant mt-1">
             Don&apos;t have a team yet?{' '}
             <button
               id={`mark-looking-${eventId}`}
@@ -148,7 +148,7 @@ export function RegisterButton({
         {/* ── Step 1: Team Name ─────────────────────────────────────────── */}
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center gap-2">
-            <span className="w-5 h-5 rounded-full bg-primary text-on-primary text-[11px]
+            <span className="w-5 h-5 rounded-full bg-primary text-on-primary text-xs
                              font-bold flex items-center justify-center shrink-0">
               1
             </span>
@@ -191,14 +191,14 @@ export function RegisterButton({
         {/* Divider */}
         <div className="flex items-center gap-2">
           <div className="flex-1 h-px bg-outline-variant/30" />
-          <span className="text-[10px] text-on-surface-variant uppercase tracking-wider">then</span>
+          <span className="text-xs text-on-surface-variant uppercase tracking-wider">then</span>
           <div className="flex-1 h-px bg-outline-variant/30" />
         </div>
 
         {/* ── Step 2: Invite Members ────────────────────────────────────── */}
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center gap-2">
-            <span className="w-5 h-5 rounded-full bg-surface-container text-on-surface-variant text-[11px]
+            <span className="w-5 h-5 rounded-full bg-surface-container text-on-surface-variant text-xs
                              font-bold flex items-center justify-center shrink-0
                              border border-outline-variant/40">
               2
@@ -213,7 +213,7 @@ export function RegisterButton({
             teamSizeMax={teamSizeMax}
             onChange={setMembers}
           />
-          <p className="font-label-sm text-[9px] text-on-surface-variant mt-1">
+          <p className="font-label-sm text-xs text-on-surface-variant mt-1">
             Team size: {teamSizeMin}–{teamSizeMax} members (including you).
             Invited members must confirm before the deadline.
           </p>

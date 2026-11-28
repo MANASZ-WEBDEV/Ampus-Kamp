@@ -16,7 +16,7 @@ const STATUS_STYLE: Record<string, string> = {
 
 function StatusChip({ status }: { status: Registration['status'] }) {
   return (
-    <span className={`px-2 py-0.5 rounded-lg font-label-sm text-[10px] capitalize
+    <span className={`px-2.5 py-1 rounded-lg font-label-sm text-xs font-medium capitalize
                       ${STATUS_STYLE[status]}`}>
       {status}
     </span>
@@ -30,21 +30,21 @@ function RosterRow({ reg }: { reg: Registration }) {
   const pending   = reg.members.filter(m => m.status === 'invited').length;
 
   return (
-    <div className="flex flex-col gap-2 p-3 rounded-xl border border-outline-variant/20
+    <div className="flex flex-col gap-2.5 p-4 rounded-xl border border-outline-variant/20
                     bg-surface-container-lowest hover:bg-surface-container-low transition-all">
       {/* Header row */}
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <div className="w-7 h-7 rounded-full bg-primary/15 flex items-center justify-center shrink-0">
-            <span className="font-label-sm text-[11px] font-bold text-primary">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-9 h-9 rounded-full bg-primary/15 flex items-center justify-center shrink-0">
+            <span className="font-label-sm text-sm font-bold text-primary">
               {reg.leader.name.charAt(0).toUpperCase()}
             </span>
           </div>
           <div className="min-w-0">
-            <p className="font-title-sm text-xs font-semibold text-on-surface truncate">
+            <p className="font-title-sm text-base font-semibold text-on-surface truncate">
               {reg.type === 'team' ? (reg.teamName ?? 'Unnamed Team') : reg.leader.name}
             </p>
-            <p className="font-body-sm text-[9px] text-on-surface-variant">
+            <p className="font-body-sm text-xs text-on-surface-variant mt-0.5">
               {reg.type === 'team'
                 ? `Led by ${reg.leader.name}`
                 : `Individual · ${reg.leader.name}`}
@@ -57,15 +57,15 @@ function RosterRow({ reg }: { reg: Registration }) {
       {/* Members summary */}
       {reg.type === 'team' && (
         <div className="flex items-center gap-3 px-1 min-w-0">
-          <span className="font-label-sm text-[9px] text-primary shrink-0">
+          <span className="font-label-sm text-xs font-medium text-primary shrink-0">
             {confirmed} confirmed
           </span>
           {pending > 0 && (
-            <span className="font-label-sm text-[9px] text-amber-600 shrink-0">
+            <span className="font-label-sm text-xs font-medium text-amber-600 shrink-0">
               {pending} pending
             </span>
           )}
-          <span className="font-label-sm text-[9px] text-on-surface-variant truncate min-w-0">
+          <span className="font-label-sm text-xs text-on-surface-variant truncate min-w-0">
             {reg.members.map(m => m.name).join(', ')}
           </span>
         </div>
@@ -73,7 +73,7 @@ function RosterRow({ reg }: { reg: Registration }) {
 
       {/* Submit time */}
       {reg.submittedAt && (
-        <p className="font-label-sm text-[9px] text-on-surface-variant px-1">
+        <p className="font-label-sm text-xs text-on-surface-variant px-1">
           Submitted {new Date(reg.submittedAt).toLocaleDateString('en-IN', {
             day: 'numeric', month: 'short',
           })} at {new Date(reg.submittedAt).toLocaleTimeString('en-IN', {
@@ -108,20 +108,20 @@ export default function FacultyRosterPage() {
       <AppBar />
 
       {/* Back breadcrumb */}
-      <div className="px-4 pt-20 pb-2 flex items-center gap-2">
+      <div className="max-w-2xl mx-auto w-full px-4 pt-20 pb-2 flex items-center gap-2">
         <button onClick={() => navigate(-1)}
-          className="flex items-center gap-1 text-on-surface-variant hover:text-primary font-label-sm text-xs transition-all">
-          <span className="material-symbols-outlined text-[15px]">arrow_back</span>
+          className="flex items-center gap-1.5 text-on-surface-variant hover:text-primary font-label-sm text-sm transition-all">
+          <span className="material-symbols-outlined text-[18px]">arrow_back</span>
           Back
         </button>
-        <span className="text-on-surface-variant text-xs">/</span>
-        <span className="font-label-sm text-xs text-on-surface font-medium">Event Roster</span>
+        <span className="text-on-surface-variant text-sm">/</span>
+        <span className="font-label-sm text-sm text-on-surface font-medium">Event Roster</span>
       </div>
 
-      <main className="flex-1 px-4 pb-4 max-w-lg mx-auto w-full flex flex-col gap-4">
+      <main className="flex-1 px-4 pb-4 max-w-2xl mx-auto w-full flex flex-col gap-4">
 
         {/* ── Stats ──────────────────────────────────────────────────────── */}
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-4 gap-3">
           {[
             { label: 'Total',     value: total,     icon: 'group' },
             { label: 'Submitted', value: submitted,  icon: 'check_circle' },
@@ -129,11 +129,11 @@ export default function FacultyRosterPage() {
             { label: 'Teams',     value: teams,      icon: 'groups' },
           ].map(s => (
             <div key={s.label}
-              className="flex flex-col items-center gap-0.5 p-2.5 rounded-xl
+              className="flex flex-col items-center gap-1 p-3.5 rounded-xl
                          bg-surface-container-lowest border border-outline-variant/20">
-              <span className="material-symbols-outlined text-[16px] text-primary">{s.icon}</span>
-              <span className="font-title-sm text-sm font-bold text-on-surface">{s.value}</span>
-              <span className="font-label-sm text-[8px] text-on-surface-variant">{s.label}</span>
+              <span className="material-symbols-outlined text-[20px] text-primary">{s.icon}</span>
+              <span className="font-title-sm text-xl font-bold text-on-surface">{s.value}</span>
+              <span className="font-label-sm text-xs text-on-surface-variant">{s.label}</span>
             </div>
           ))}
         </div>
@@ -143,11 +143,11 @@ export default function FacultyRosterPage() {
           id={`roster-export-${eventId}`}
           onClick={() => download()}
           disabled={isDownloading || total === 0}
-          className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl
-                     border border-outline-variant/40 font-label-lg text-sm text-on-surface-variant
+          className="flex items-center justify-center gap-2 w-full py-3 rounded-xl
+                     border border-outline-variant/40 font-label-lg text-sm font-medium text-on-surface-variant
                      hover:border-primary/40 hover:text-primary transition-all disabled:opacity-40"
         >
-          <span className="material-symbols-outlined text-[16px]">
+          <span className="material-symbols-outlined text-[18px]">
             {isDownloading ? 'hourglass_empty' : 'download'}
           </span>
           {isDownloading ? 'Preparing CSV…' : 'Export CSV'}
@@ -180,12 +180,12 @@ export default function FacultyRosterPage() {
         )}
 
         {!isLoading && !isError && activeItems.length > 0 && (
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-2.5">
             {activeItems.map(reg => (
               <RosterRow key={reg.id} reg={reg} />
             ))}
             {data!.hasMore && (
-              <p className="text-center font-label-sm text-[10px] text-on-surface-variant py-2">
+              <p className="text-center font-label-sm text-xs text-on-surface-variant py-2">
                 Scroll — more registrations exist (use CSV export for full data)
               </p>
             )}
@@ -193,11 +193,11 @@ export default function FacultyRosterPage() {
         )}
 
         {!isLoading && !isError && withdrawnItems.length > 0 && (
-          <div className="flex flex-col gap-2 pt-1">
+          <div className="flex flex-col gap-2.5 pt-1">
             <button
               type="button"
               onClick={() => setShowWithdrawn(prev => !prev)}
-              className="self-center font-label-sm text-[11px] text-on-surface-variant hover:text-primary transition-colors"
+              className="self-center font-label-sm text-xs text-on-surface-variant hover:text-primary transition-colors"
             >
               {showWithdrawn
                 ? `Hide withdrawn (${withdrawnItems.length})`

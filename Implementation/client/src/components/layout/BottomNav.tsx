@@ -185,7 +185,7 @@ function NavItem({
           <span className="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-error border border-surface" />
         )}
       </span>
-      <span className={`font-label-sm text-[10px] leading-none font-${isActive ? 'bold' : 'medium'}`}>
+      <span className={`font-label-sm text-xs leading-none font-${isActive ? 'bold' : 'medium'}`}>
         {label}
       </span>
     </Link>

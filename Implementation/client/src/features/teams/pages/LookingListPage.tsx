@@ -154,7 +154,7 @@ export default function LookingListPage() {
                 <button
                   type="button"
                   onClick={() => setFemaleOnly(v => !v)}
-                  className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors ${femaleOnly
+                  className={`px-2.5 py-1 rounded-full text-xs font-semibold transition-colors ${femaleOnly
                       ? 'bg-primary text-on-primary'
                       : 'bg-surface-container text-on-surface-variant hover:text-on-surface'
                     }`}
@@ -199,7 +199,7 @@ export default function LookingListPage() {
                             {flag.user.name}
                           </p>
                           {genderBadge && (
-                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${flag.user.gender === 'female'
+                            <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${flag.user.gender === 'female'
                                 ? 'bg-secondary-fixed text-on-secondary-fixed'
                                 : 'bg-surface-container text-on-surface-variant'
                               }`}>
@@ -207,12 +207,12 @@ export default function LookingListPage() {
                             </span>
                           )}
                           {isSelf && (
-                            <span className="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant text-[10px] font-semibold">
+                            <span className="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant text-xs font-semibold">
                               You
                             </span>
                           )}
                         </div>
-                        <span className="font-label-sm text-[11px] text-on-surface-variant shrink-0">
+                        <span className="font-label-sm text-xs text-on-surface-variant shrink-0">
                           {new Date(flag.since).toLocaleDateString('en-IN', {
                             day: 'numeric', month: 'short',
                           })}
@@ -228,7 +228,7 @@ export default function LookingListPage() {
                       {/* Badge + Action */}
                       <div className="mt-2.5 flex items-center justify-between gap-2">
                         <span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full
-                                       bg-primary/10 text-primary font-label-sm text-[11px] font-medium">
+                                       bg-primary/10 text-primary font-label-sm text-xs font-medium">
                           <span className="material-symbols-outlined text-[12px]">search</span>
                           Looking for a team
                         </span>

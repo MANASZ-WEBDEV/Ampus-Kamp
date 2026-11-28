@@ -201,7 +201,7 @@ export default function LoginPage() {
               <div className="flex -space-x-2">
                 {['bg-secondary-container', 'bg-primary-fixed', 'bg-tertiary-fixed'].map((bg, i) => (
                   <div key={i} className={`w-8 h-8 rounded-full ${bg} border-2 border-primary flex items-center justify-center`}>
-                    <span className="material-symbols-outlined text-[10px] text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>person</span>
+                    <span className="material-symbols-outlined text-xs text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>person</span>
                   </div>
                 ))}
               </div>

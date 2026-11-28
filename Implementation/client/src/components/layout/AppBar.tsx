@@ -116,7 +116,7 @@ export function AppBar({ subtitle = 'Incubator PWA' }: AppBarProps) {
             <span className="font-headline-sm text-sm text-primary leading-tight tracking-tight font-bold">
               CIP
             </span>
-            <span className="font-label-sm text-[9px] text-on-surface-variant uppercase tracking-wider hidden sm:block">
+            <span className="font-label-sm text-xs text-on-surface-variant uppercase tracking-wider hidden sm:block">
               {isFaculty ? 'Faculty Portal' : subtitle}
             </span>
           </div>

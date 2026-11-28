@@ -139,7 +139,7 @@ export default function AddParticipationPage() {
             {/* Event ID */}
             <div>
               <label htmlFor="part-eventid"
-                     className="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant mb-1.5 block">
+                     className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1.5 block">
                 Event ID *
               </label>
               <input
@@ -152,7 +152,7 @@ export default function AddParticipationPage() {
                            font-mono placeholder:font-sans placeholder:text-on-surface-variant/50
                            focus:outline-none focus:ring-2 focus:ring-tertiary/30"
               />
-              <p className="text-[10px] text-on-surface-variant mt-1.5">
+              <p className="text-xs text-on-surface-variant mt-1.5">
                 Find the Event ID on the event detail page.
               </p>
             </div>
@@ -160,7 +160,7 @@ export default function AddParticipationPage() {
             {/* Team name */}
             <div>
               <label htmlFor="part-team"
-                     className="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant mb-1.5 block">
+                     className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1.5 block">
                 Team Name
                 <span className="ml-1 normal-case tracking-normal font-normal text-on-surface-variant/50">(optional)</span>
               </label>
@@ -179,7 +179,7 @@ export default function AddParticipationPage() {
 
             {/* Result */}
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant mb-2">
+              <p className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-2">
                 Result *
               </p>
               <div className="grid grid-cols-2 gap-2">
@@ -209,7 +209,7 @@ export default function AddParticipationPage() {
             {/* Result note */}
             <div>
               <label htmlFor="part-note"
-                     className="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant mb-1.5 block">
+                     className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-1.5 block">
                 Result Note
                 <span className="ml-1 normal-case tracking-normal font-normal text-on-surface-variant/50">(optional)</span>
               </label>
@@ -269,7 +269,7 @@ export default function AddParticipationPage() {
                   )}
                   <div className="text-center">
                     <p className="text-sm font-semibold text-tertiary">{file.name}</p>
-                    <p className="text-[11px] text-on-surface-variant mt-0.5">
+                    <p className="text-xs text-on-surface-variant mt-0.5">
                       {(file.size / 1024 / 1024).toFixed(2)} MB · Tap to change
                     </p>
                   </div>
@@ -281,7 +281,7 @@ export default function AddParticipationPage() {
                   </span>
                   <div className="text-center">
                     <p className="text-sm font-semibold text-on-surface">Tap to upload</p>
-                    <p className="text-[11px] text-on-surface-variant mt-0.5">
+                    <p className="text-xs text-on-surface-variant mt-0.5">
                       PDF, JPG, or PNG · Max 10 MB
                     </p>
                   </div>
@@ -331,7 +331,7 @@ export default function AddParticipationPage() {
                   { label: 'Proof',     value: file?.name ?? '—' },
                 ].map(row => (
                   <div key={row.label} className="flex items-start gap-3">
-                    <span className="text-[11px] text-on-surface-variant w-16 shrink-0 pt-px">{row.label}</span>
+                    <span className="text-xs text-on-surface-variant w-16 shrink-0 pt-px">{row.label}</span>
                     <span className="text-sm text-on-surface font-medium break-all">{row.value}</span>
                   </div>
                 ))}

@@ -92,7 +92,7 @@ export function BlockReportMenu({ link, onClose }: BlockReportMenuProps) {
               <span className="material-symbols-outlined text-[20px] text-on-surface-variant">flag</span>
               <div>
                 <p className="font-label-lg text-sm font-medium">Report</p>
-                <p className="font-body-sm text-[10px] text-on-surface-variant">
+                <p className="font-body-sm text-xs text-on-surface-variant">
                   Report inappropriate message or behaviour
                 </p>
               </div>
@@ -106,7 +106,7 @@ export function BlockReportMenu({ link, onClose }: BlockReportMenuProps) {
               <span className="material-symbols-outlined text-[20px]">block</span>
               <div>
                 <p className="font-label-lg text-sm font-medium">Block {otherUser.name}</p>
-                <p className="font-body-sm text-[10px] text-error/70">
+                <p className="font-body-sm text-xs text-error/70">
                   Removes all pending requests and prevents future contact
                 </p>
               </div>
@@ -131,7 +131,7 @@ export function BlockReportMenu({ link, onClose }: BlockReportMenuProps) {
             </div>
 
             <div>
-              <label htmlFor="report-reason" className="font-label-sm text-[10px] uppercase tracking-wider
+              <label htmlFor="report-reason" className="font-label-sm text-xs uppercase tracking-wider
                                                          text-on-surface-variant mb-1.5 block">
                 Describe the issue *
               </label>
@@ -149,7 +149,7 @@ export function BlockReportMenu({ link, onClose }: BlockReportMenuProps) {
                             focus:outline-none focus:ring-2 transition-all
                             ${overLimit || hasUrl ? 'ring-1 ring-error/40 focus:ring-error/30' : 'focus:ring-primary/30'}`}
               />
-              <p className={`text-right font-label-sm text-[10px] mt-0.5
+              <p className={`text-right font-label-sm text-xs mt-0.5
                              ${overLimit ? 'text-error' : 'text-on-surface-variant'}`}>
                 {reason.length}/500
               </p>

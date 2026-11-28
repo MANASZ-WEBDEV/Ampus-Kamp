@@ -92,7 +92,7 @@ export function EventCardComponent({ event }: EventCardProps) {
 
           {/* Category badge — top left */}
           <div className="absolute top-2.5 left-2.5 z-10">
-            <span className={`px-2.5 py-0.5 rounded-full font-label-sm text-[10px] uppercase tracking-wider font-bold shadow-sm ${badgeClass}`}>
+            <span className={`px-2.5 py-0.5 rounded-full font-label-sm text-xs uppercase tracking-wider font-bold shadow-sm ${badgeClass}`}>
               {event.type.charAt(0).toUpperCase() + event.type.slice(1)}
             </span>
           </div>
@@ -120,7 +120,7 @@ export function EventCardComponent({ event }: EventCardProps) {
 
           {/* Faculty verified — bottom right */}
           {event.postedBy && (
-            <span className="absolute bottom-2.5 right-2.5 z-10 inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-surface-container-lowest/90 backdrop-blur-md text-primary font-label-sm text-[10px] shadow-sm">
+            <span className="absolute bottom-2.5 right-2.5 z-10 inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-surface-container-lowest/90 backdrop-blur-md text-primary font-label-sm text-xs shadow-sm">
               <span className="material-symbols-outlined text-[12px]" style={{ fontVariationSettings: "'FILL' 1" }}>verified</span>
               Faculty Sponsored
             </span>
@@ -135,13 +135,13 @@ export function EventCardComponent({ event }: EventCardProps) {
         {!hasHeroBanner ? (
           <div className="flex items-start justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
-              <span className={`px-2.5 py-1 rounded-full font-label-sm text-[10px] uppercase tracking-wider font-bold ${badgeClass}`}>
+              <span className={`px-2.5 py-1 rounded-full font-label-sm text-xs uppercase tracking-wider font-bold ${badgeClass}`}>
                 {event.type === 'workshop' ? 'Hands-on Workshop'
                   : event.type === 'seminar' ? 'Seminar & Talk'
                   : event.type.charAt(0).toUpperCase() + event.type.slice(1)}
               </span>
               {event.eventDate && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-[10px]">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-xs">
                   <span className="material-symbols-outlined text-[12px]">calendar_month</span>
                   {new Date(event.eventDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
                 </span>
@@ -166,8 +166,8 @@ export function EventCardComponent({ event }: EventCardProps) {
           /* For hero cards — show verified badge inline if present */
           event.postedBy && (
             <div className="flex items-center gap-1.5">
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-[10px]">
-                <span className="material-symbols-outlined text-[11px]">verified</span>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-xs">
+                <span className="material-symbols-outlined text-xs">verified</span>
                 Faculty Sponsored
               </span>
             </div>
@@ -251,7 +251,7 @@ export function EventCardComponent({ event }: EventCardProps) {
             return (
               <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface-container-low">
                 <span className="material-symbols-outlined text-outline text-[14px]">info</span>
-                <span className="font-body-sm text-[11px] text-on-surface-variant">{label}</span>
+                <span className="font-body-sm text-xs text-on-surface-variant">{label}</span>
               </div>
             );
           })()
@@ -264,7 +264,7 @@ export function EventCardComponent({ event }: EventCardProps) {
               {/* Avatar stack placeholders */}
               <div className="flex -space-x-2">
                 {['AR', 'RK', 'SL'].map(initials => (
-                  <div key={initials} className={`w-6 h-6 rounded-full flex items-center justify-center font-label-sm text-[9px] font-bold ring-2 ring-white ${
+                  <div key={initials} className={`w-6 h-6 rounded-full flex items-center justify-center font-label-sm text-xs font-bold ring-2 ring-white ${
                     initials === 'AR' ? 'bg-primary-fixed text-on-primary-fixed-variant' :
                     initials === 'RK' ? 'bg-secondary-fixed text-on-secondary-fixed' :
                     'bg-tertiary-fixed text-on-tertiary-fixed'
@@ -273,13 +273,13 @@ export function EventCardComponent({ event }: EventCardProps) {
                   </div>
                 ))}
               </div>
-              <span className="font-label-sm text-[10px] text-on-surface-variant">
+              <span className="font-label-sm text-xs text-on-surface-variant">
                 Need <span className="font-bold text-secondary">2 more members</span>
               </span>
             </div>
             <button
               onClick={() => navigate(`/events/${event.id}`)}
-              className="font-label-sm text-[11px] text-primary font-bold hover:underline flex items-center"
+              className="font-label-sm text-xs text-primary font-bold hover:underline flex items-center"
             >
               Find Squad <span className="material-symbols-outlined text-[13px]">chevron_right</span>
             </button>

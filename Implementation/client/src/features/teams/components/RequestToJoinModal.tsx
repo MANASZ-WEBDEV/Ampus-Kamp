@@ -74,7 +74,7 @@ export function RequestToJoinModal({ post, onClose }: RequestToJoinModalProps) {
           {post.rolesNeeded.length > 0 && (
             <div className="flex flex-wrap gap-1 mt-2">
               {post.rolesNeeded.map(r => (
-                <span key={r} className="px-1.5 py-0.5 rounded bg-secondary/10 text-secondary font-label-sm text-[10px]">
+                <span key={r} className="px-1.5 py-0.5 rounded bg-secondary/10 text-secondary font-label-sm text-xs">
                   {r}
                 </span>
               ))}
@@ -131,11 +131,11 @@ export function RequestToJoinModal({ post, onClose }: RequestToJoinModalProps) {
               />
               <div className="flex items-center justify-between mt-0.5">
                 {hasUrl ? (
-                  <p className="font-label-sm text-[10px] text-error">URLs are not allowed in messages</p>
+                  <p className="font-label-sm text-xs text-error">URLs are not allowed in messages</p>
                 ) : (
                   <span />
                 )}
-                <p className={`font-label-sm text-[10px] ml-auto ${overLimit ? 'text-error' : 'text-on-surface-variant'}`}>
+                <p className={`font-label-sm text-xs ml-auto ${overLimit ? 'text-error' : 'text-on-surface-variant'}`}>
                   {message.length}/200
                 </p>
               </div>
@@ -144,7 +144,7 @@ export function RequestToJoinModal({ post, onClose }: RequestToJoinModalProps) {
             {/* Privacy note */}
             <div className="p-2.5 rounded-xl bg-primary/5 border border-primary/15 flex items-start gap-2">
               <span className="material-symbols-outlined text-[14px] text-primary shrink-0 mt-0.5">info</span>
-              <p className="font-body-sm text-[10px] text-on-surface-variant">
+              <p className="font-body-sm text-xs text-on-surface-variant">
                 Your contact details are only shared after the team leader accepts your request.
               </p>
             </div>

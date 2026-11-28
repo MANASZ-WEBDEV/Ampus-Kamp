@@ -72,13 +72,13 @@ export function CredentialCard({ credential, onResubmit, onEdit }: Props) {
                 ? credential.otherCourseName
                 : credential.issuer}
             </p>
-            <p className="text-[11px] text-on-surface-variant mt-0.5">
+            <p className="text-xs text-on-surface-variant mt-0.5">
               {credential.session} · {credential.year}
             </p>
           </div>
 
           {/* Tier chip */}
-          <span className={`shrink-0 flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-semibold uppercase tracking-wide ${tier.color}`}>
+          <span className={`shrink-0 flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold uppercase tracking-wide ${tier.color}`}>
             <span className="material-symbols-outlined text-[12px]"
                   style={{ fontVariationSettings: "'FILL' 1" }}>
               {tier.icon}
@@ -92,7 +92,7 @@ export function CredentialCard({ credential, onResubmit, onEdit }: Props) {
           <span className="material-symbols-outlined text-[14px] text-on-surface-variant">
             tag
           </span>
-          <span className="text-[11px] text-on-surface-variant font-mono">
+          <span className="text-xs text-on-surface-variant font-mono">
             {credential.certificateId}
           </span>
         </div>
@@ -103,7 +103,7 @@ export function CredentialCard({ credential, onResubmit, onEdit }: Props) {
         {/* Status + proof row */}
         <div className="flex items-center justify-between gap-2 flex-wrap">
           {/* Status chip */}
-          <span className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold ${status.color}`}>
+          <span className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold ${status.color}`}>
             <span className="material-symbols-outlined text-[13px]"
                   style={{ fontVariationSettings: "'FILL' 1" }}>
               {status.icon}
@@ -116,7 +116,7 @@ export function CredentialCard({ credential, onResubmit, onEdit }: Props) {
             href={credential.proofUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1 text-[11px] text-primary hover:underline"
+            className="flex items-center gap-1 text-xs text-primary hover:underline"
             aria-label="View proof document"
           >
             <span className="material-symbols-outlined text-[14px]">open_in_new</span>
@@ -132,7 +132,7 @@ export function CredentialCard({ credential, onResubmit, onEdit }: Props) {
             <span className="material-symbols-outlined text-[14px] text-on-error-container shrink-0 mt-px">
               info
             </span>
-            <p className="text-[11px] text-on-error-container leading-relaxed">
+            <p className="text-xs text-on-error-container leading-relaxed">
               {credential.verification.reason}
             </p>
           </div>
@@ -141,7 +141,7 @@ export function CredentialCard({ credential, onResubmit, onEdit }: Props) {
         {/* QR auto-verified note */}
         {credential.verification.status === 'verified' &&
           credential.verification.method === 'issuer_qr' && (
-          <div className="mt-2 flex items-center gap-1.5 text-[10px] text-on-surface-variant/70">
+          <div className="mt-2 flex items-center gap-1.5 text-xs text-on-surface-variant/70">
             <span className="material-symbols-outlined text-[12px]">qr_code_scanner</span>
             Auto-verified via issuer QR
           </div>

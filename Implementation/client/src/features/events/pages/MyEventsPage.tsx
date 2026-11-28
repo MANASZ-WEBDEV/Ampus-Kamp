@@ -75,7 +75,7 @@ export default function MyEventsPage() {
                   <span className="material-symbols-outlined text-[16px]">{icon}</span>
                 </div>
                 <span className="font-headline-sm text-lg text-on-surface font-bold">{count}</span>
-                <span className="font-label-sm text-[10px] text-on-surface-variant">{label}</span>
+                <span className="font-label-sm text-xs text-on-surface-variant">{label}</span>
               </div>
             ))}
           </div>
@@ -155,7 +155,7 @@ function MyEventRow({ event, onEdit, onView }: MyEventRowProps) {
         <div className="flex flex-col gap-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <EventTypeBadge type={event.type} />
-            <span className={`font-label-sm text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${sc.bg}`}>
+            <span className={`font-label-sm text-xs font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${sc.bg}`}>
               {sc.label}
             </span>
           </div>
@@ -168,7 +168,7 @@ function MyEventRow({ event, onEdit, onView }: MyEventRowProps) {
         {isPublished && (
           <div className="flex flex-col items-end gap-1 shrink-0 text-right">
             <span className="font-headline-sm text-lg text-primary font-bold">{event.counters.students}</span>
-            <span className="font-label-sm text-[10px] text-on-surface-variant">registered</span>
+            <span className="font-label-sm text-xs text-on-surface-variant">registered</span>
           </div>
         )}
       </div>
@@ -178,7 +178,7 @@ function MyEventRow({ event, onEdit, onView }: MyEventRowProps) {
         <div className="flex items-center gap-2">
           <DeadlineCountdown deadline={event.deadline} status={event.status} />
           {event.counters.tracking > 0 && (
-            <span className="font-label-sm text-[10px] text-on-surface-variant bg-surface-container px-2 py-0.5 rounded-full">
+            <span className="font-label-sm text-xs text-on-surface-variant bg-surface-container px-2 py-0.5 rounded-full">
               {event.counters.tracking} tracking
             </span>
           )}
@@ -220,7 +220,7 @@ function MyEventRow({ event, onEdit, onView }: MyEventRowProps) {
 
         {isPublished && (
           <div className="flex-1 text-right">
-            <span className="font-label-sm text-[10px] text-primary font-semibold">
+            <span className="font-label-sm text-xs text-primary font-semibold">
               {event.counters.teams > 0 ? `${event.counters.teams} teams` : 'No teams yet'}
             </span>
           </div>

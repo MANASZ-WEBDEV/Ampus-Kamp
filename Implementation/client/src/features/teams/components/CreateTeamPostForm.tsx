@@ -100,7 +100,7 @@ export function CreateTeamPostForm({ eventId, onSuccess, onCancel }: CreateTeamP
                      font-body-md text-sm placeholder:text-on-surface-variant/50 resize-none
                      focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
         />
-        <p className="text-right font-label-sm text-[10px] text-on-surface-variant mt-0.5">
+        <p className="text-right font-label-sm text-xs text-on-surface-variant mt-0.5">
           {description.length}/500
         </p>
       </div>
@@ -164,7 +164,7 @@ export function CreateTeamPostForm({ eventId, onSuccess, onCancel }: CreateTeamP
                 type="button"
                 onClick={() => removeRole(role)}
                 className="flex items-center gap-1 px-2 py-1 rounded-lg
-                           bg-secondary/10 text-secondary font-label-sm text-[11px]
+                           bg-secondary/10 text-secondary font-label-sm text-xs
                            hover:bg-error/10 hover:text-error transition-all"
               >
                 {role}

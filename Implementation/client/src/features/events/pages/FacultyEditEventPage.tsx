@@ -141,7 +141,7 @@ export default function FacultyEditEventPage() {
             <h1 className="font-headline-lg text-xl text-on-surface font-bold">Edit Event</h1>
             <div className="flex items-center gap-2 mt-1">
               <EventTypeBadge type={event.type} />
-              <span className={`font-label-sm text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${
+              <span className={`font-label-sm text-xs font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${
                 isDraft     ? 'bg-surface-container-high text-on-surface-variant' :
                 isPublished ? 'bg-primary-fixed text-on-primary-fixed-variant' :
                               'bg-error-container text-on-error-container'

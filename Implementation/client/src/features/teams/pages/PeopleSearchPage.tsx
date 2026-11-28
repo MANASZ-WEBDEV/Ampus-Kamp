@@ -171,15 +171,15 @@ export default function PeopleSearchPage() {
               {activeSkills.map(s => (
                 <button key={s} onClick={() => setActiveSkills(p => p.filter(x => x !== s))}
                   className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-secondary/10 text-secondary
-                             font-label-sm text-[10px] hover:bg-error/10 hover:text-error transition-all">
+                             font-label-sm text-xs hover:bg-error/10 hover:text-error transition-all">
                   {s}
-                  <span className="material-symbols-outlined text-[11px]">close</span>
+                  <span className="material-symbols-outlined text-xs">close</span>
                 </button>
               ))}
               {hasFilters && (
                 <button onClick={clearFilters}
                   className="px-2 py-0.5 rounded-lg bg-surface-container text-on-surface-variant
-                             font-label-sm text-[10px] hover:text-error transition-all">
+                             font-label-sm text-xs hover:text-error transition-all">
                   Clear all
                 </button>
               )}
@@ -187,7 +187,7 @@ export default function PeopleSearchPage() {
           )}
           {hasFilters && !activeSkills.length && (
             <button onClick={clearFilters}
-              className="self-start font-label-sm text-[10px] text-on-surface-variant hover:text-error transition-all">
+              className="self-start font-label-sm text-xs text-on-surface-variant hover:text-error transition-all">
               Clear filters
             </button>
           )}
@@ -195,7 +195,7 @@ export default function PeopleSearchPage() {
 
         {/* ── Result count / fetching indicator ──────────────── */}
         {!isLoading && data && (
-          <p className="font-label-sm text-[10px] text-on-surface-variant mb-3 flex items-center gap-1">
+          <p className="font-label-sm text-xs text-on-surface-variant mb-3 flex items-center gap-1">
             {isFetching && <span className="w-3 h-3 rounded-full border-2 border-primary border-t-transparent animate-spin" />}
             {data.items.length} student{data.items.length !== 1 ? 's' : ''} found
             {data.hasMore ? ' (scroll for more)' : ''}

@@ -122,7 +122,7 @@ export function VerifyModal({ item, type, onClose, onVerify }: Props) {
                 <p className="text-sm font-semibold text-on-surface truncate">
                   {cred.otherCourseName ?? cred.issuer}
                 </p>
-                <p className="text-[11px] text-on-surface-variant">
+                <p className="text-xs text-on-surface-variant">
                   ID: <span className="font-mono">{cred.certificateId}</span>
                   {' · '}
                   <span className="capitalize">{cred.tier.replace('_', ' ')}</span>
@@ -133,7 +133,7 @@ export function VerifyModal({ item, type, onClose, onVerify }: Props) {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="shrink-0 flex items-center gap-1 px-2.5 py-1.5 rounded-xl
-                           bg-primary/10 text-primary text-[11px] font-semibold hover:bg-primary/20 transition-all"
+                           bg-primary/10 text-primary text-xs font-semibold hover:bg-primary/20 transition-all"
               >
                 <span className="material-symbols-outlined text-[14px]">open_in_new</span>
                 View Proof
@@ -149,7 +149,7 @@ export function VerifyModal({ item, type, onClose, onVerify }: Props) {
                 <span className="material-symbols-outlined text-[14px]">qr_code_scanner</span>
                 QR Evidence (auto-scan result)
               </summary>
-              <pre className="px-4 py-3 text-[10px] text-on-surface-variant/80 bg-surface-container-low
+              <pre className="px-4 py-3 text-xs text-on-surface-variant/80 bg-surface-container-low
                               overflow-x-auto font-mono leading-relaxed">
                 {cred.verification.evidence}
               </pre>
@@ -158,7 +158,7 @@ export function VerifyModal({ item, type, onClose, onVerify }: Props) {
 
           {/* Verdict selector */}
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant mb-2">
+            <p className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-2">
               Your Decision *
             </p>
             <div className="grid grid-cols-2 gap-3">
@@ -207,7 +207,7 @@ export function VerifyModal({ item, type, onClose, onVerify }: Props) {
           {/* Rejection reason — shown only when rejected */}
           {verdict === 'rejected' && (
             <div className="flex flex-col gap-2" style={{ animation: 'slideUpFade 150ms ease-out' }}>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-error">
+              <p className="text-xs font-semibold uppercase tracking-wider text-error">
                 Rejection Reason *
               </p>
               <div className="flex flex-col gap-1.5">

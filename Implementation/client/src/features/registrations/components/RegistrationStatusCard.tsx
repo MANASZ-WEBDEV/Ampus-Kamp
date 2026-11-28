@@ -147,7 +147,7 @@ export function RegistrationStatusCard({
       {reg.members.length > 0 && (
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between gap-2">
-            <p className="font-label-sm text-[11px] text-on-surface-variant uppercase tracking-wider">
+            <p className="font-label-sm text-xs text-on-surface-variant uppercase tracking-wider">
               Members ({reg.type === 'team' && teamSizeMax > 1
                 ? `${reg.members.length}/${teamSizeMax} · ${confirmedCount} confirmed`
                 : `${confirmedCount} confirmed`})
@@ -166,12 +166,12 @@ export function RegistrationStatusCard({
                 <p className="font-body-sm text-sm text-on-surface truncate">
                   {m.name}
                   {m.userId === reg.leader.id && (
-                    <span className="ml-1 text-[11px] text-on-surface-variant">(leader)</span>
+                    <span className="ml-1 text-xs text-on-surface-variant">(leader)</span>
                   )}
                 </p>
               </div>
               <div className="flex items-center gap-1 shrink-0">
-                <span className={`px-2 py-0.5 rounded-lg font-label-sm text-[11px] capitalize
+                <span className={`px-2 py-0.5 rounded-lg font-label-sm text-xs capitalize
                                  ${MEMBER_STATUS_COLORS[m.status]}`}>
                   {m.status}
                 </span>

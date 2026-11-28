@@ -184,13 +184,13 @@ export default function FacultyVerificationQueuePage() {
               >
                 <div className="flex-1 min-w-0 flex flex-col gap-1.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-semibold">
+                    <span className="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-semibold">
                       {cred.issuer}
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-secondary-fixed/60 text-on-secondary-fixed text-[11px] font-semibold">
+                    <span className="px-2.5 py-0.5 rounded-full bg-secondary-fixed/60 text-on-secondary-fixed text-xs font-semibold">
                       {TIER_LABELS[cred.tier] ?? cred.tier}
                     </span>
-                    <span className="text-[11px] text-on-surface-variant">
+                    <span className="text-xs text-on-surface-variant">
                       {cred.session} {cred.year}
                     </span>
                   </div>

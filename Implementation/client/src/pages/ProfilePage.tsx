@@ -436,7 +436,7 @@ export default function ProfilePage() {
                   )}
                   {tab.label}
                   <span
-                    className={`ml-0.5 px-1.5 py-0.5 rounded-full text-[11px] font-bold ${
+                    className={`ml-0.5 px-1.5 py-0.5 rounded-full text-xs font-bold ${
                       credTab === tab.id
                         ? 'bg-primary/20'
                         : 'bg-surface-container text-outline'
@@ -515,7 +515,7 @@ export default function ProfilePage() {
                                   : 'text-amber-700 bg-amber-50 border border-amber-200'
                               }`}
                             >
-                              <span className="material-symbols-outlined text-[11px]">
+                              <span className="material-symbols-outlined text-xs">
                                 {status === 'verified' ? 'verified' : status === 'rejected' ? 'error' : 'pending'}
                               </span>
                               {status === 'verified' ? 'Verified' : status === 'rejected' ? 'Rejected' : 'Pending Review'}
@@ -532,17 +532,17 @@ export default function ProfilePage() {
                     {/* Fact grid */}
                     <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4 py-4 border-t border-b border-outline-variant/20">
                       <div>
-                        <div className="text-[11px] text-outline uppercase tracking-wider font-medium">Session &amp; Year</div>
+                        <div className="text-xs text-outline uppercase tracking-wider font-medium">Session &amp; Year</div>
                         <div className="text-sm font-semibold text-on-surface mt-1">
                           {cred.session.includes(String(cred.year)) ? cred.session : `${cred.session} ${cred.year}`}
                         </div>
                       </div>
                       <div>
-                        <div className="text-[11px] text-outline uppercase tracking-wider font-medium">Certificate ID</div>
+                        <div className="text-xs text-outline uppercase tracking-wider font-medium">Certificate ID</div>
                         <div className="text-sm font-semibold text-primary mt-1 break-all font-mono">{cred.certificateId}</div>
                       </div>
                       <div>
-                        <div className="text-[11px] text-outline uppercase tracking-wider font-medium">
+                        <div className="text-xs text-outline uppercase tracking-wider font-medium">
                           {status === 'verified' ? 'Verified By' : 'Submitted'}
                         </div>
                         <div className="text-sm font-semibold text-on-surface mt-1">

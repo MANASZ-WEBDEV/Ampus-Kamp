@@ -325,7 +325,7 @@ export default function EventDetailPage() {
 
                 {/* Type chip — top left */}
                 <div className="absolute top-4 left-4">
-                  <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] uppercase tracking-wider font-semibold shadow-sm ${typeBadge}`}>
+                  <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs uppercase tracking-wider font-semibold shadow-sm ${typeBadge}`}>
                     <span className="material-symbols-outlined text-[13px]">{typeIcon}</span>
                     {event.type}
                   </span>
@@ -334,7 +334,7 @@ export default function EventDetailPage() {
                 {/* Status chip — top right, only when not published */}
                 {(isClosed || isDraft) && (
                   <div className="absolute top-4 right-4">
-                    <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider ${
+                    <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wider ${
                       event.status === 'archived'
                         ? 'bg-secondary-container text-on-secondary-container'
                         : isClosed
@@ -355,7 +355,7 @@ export default function EventDetailPage() {
                     <span className="material-symbols-outlined text-[20px]">{typeIcon}</span>
                   </div>
                   <div className="flex flex-col">
-                    <span className="text-[9px] text-outline-variant uppercase tracking-widest">
+                    <span className="text-xs text-outline-variant uppercase tracking-widest">
                       {event.organizer ? 'Organized by' : 'Campus Event'}
                     </span>
                     <span className="text-sm font-semibold text-inverse-on-surface">
@@ -389,12 +389,12 @@ export default function EventDetailPage() {
                 {glanceTiles.map(tile => (
                   <div key={tile.label} className="p-4 rounded-xl bg-surface-container-lowest shadow-sm flex flex-col gap-2">
                     <div className="flex items-center justify-between text-outline">
-                      <span className="text-[10px] uppercase tracking-wider font-semibold">{tile.label}</span>
+                      <span className="text-xs uppercase tracking-wider font-semibold">{tile.label}</span>
                       <span className="material-symbols-outlined text-[18px] text-primary">{tile.icon}</span>
                     </div>
                     <span className="text-sm text-on-surface font-bold">{tile.value}</span>
                     {tile.sub && (
-                      <span className={`text-[10px] ${tile.subCls ?? 'text-on-surface-variant'}`}>{tile.sub}</span>
+                      <span className={`text-xs ${tile.subCls ?? 'text-on-surface-variant'}`}>{tile.sub}</span>
                     )}
                   </div>
                 ))}
@@ -416,12 +416,12 @@ export default function EventDetailPage() {
                 {(eligBranches.length > 0 || eligYears.length > 0) && (
                   <div className="flex flex-wrap gap-2">
                     {eligBranches.map(b => (
-                      <span key={b} className="px-3 py-1 rounded-full bg-primary-container text-on-primary text-[11px] font-semibold">
+                      <span key={b} className="px-3 py-1 rounded-full bg-primary-container text-on-primary text-xs font-semibold">
                         {b}
                       </span>
                     ))}
                     {eligYears.map(y => (
-                      <span key={y} className="px-3 py-1 rounded-full bg-surface-container-low text-on-surface text-[11px]">
+                      <span key={y} className="px-3 py-1 rounded-full bg-surface-container-low text-on-surface text-xs">
                         {y}{y === 1 ? 'st' : y === 2 ? 'nd' : y === 3 ? 'rd' : 'th'} Year
                       </span>
                     ))}
@@ -467,7 +467,7 @@ export default function EventDetailPage() {
                         <span className="text-sm font-semibold text-on-surface">
                           {event.type === 'sports' ? 'Squad Board' : 'Team Finder'}
                         </span>
-                        <span className="text-[9px] font-bold tracking-widest uppercase px-1.5 py-0.5 rounded bg-secondary-container/50 text-secondary">
+                        <span className="text-xs font-bold tracking-widest uppercase px-1.5 py-0.5 rounded bg-secondary-container/50 text-secondary">
                           For Teams
                         </span>
                       </div>
@@ -516,7 +516,7 @@ export default function EventDetailPage() {
                       schedule
                     </span>
                     <div className="flex flex-col gap-0.5">
-                      <span className={`text-[10px] uppercase tracking-wider font-semibold ${
+                      <span className={`text-xs uppercase tracking-wider font-semibold ${
                         isDeadlinePassed ? 'text-error' : isUrgent ? 'text-amber-700' : 'text-outline'
                       }`}>
                         Registration Deadline
@@ -529,7 +529,7 @@ export default function EventDetailPage() {
                     </div>
                   </div>
                   {daysLeft !== null && (
-                    <span className={`text-[10px] px-2 py-0.5 rounded font-bold shrink-0 ${
+                    <span className={`text-xs px-2 py-0.5 rounded font-bold shrink-0 ${
                       isDeadlinePassed         ? 'bg-error-container text-on-error-container' :
                       daysLeft === 0           ? 'bg-secondary-fixed text-on-secondary-fixed' :
                       daysLeft <= 3            ? 'bg-secondary-fixed text-on-secondary-fixed' :
@@ -543,8 +543,8 @@ export default function EventDetailPage() {
 
               {/* Registration status */}
               <div className="flex items-center justify-between">
-                <span className="text-[10px] uppercase tracking-wider text-outline font-semibold">Registration</span>
-                <span className={`text-[11px] px-2 py-0.5 rounded font-semibold flex items-center gap-1 ${
+                <span className="text-xs uppercase tracking-wider text-outline font-semibold">Registration</span>
+                <span className={`text-xs px-2 py-0.5 rounded font-semibold flex items-center gap-1 ${
                   isRegClosed ? 'text-error bg-error-container' :
                   isDraft     ? 'text-outline bg-surface-container' :
                   'text-emerald-700 bg-emerald-50'
@@ -639,7 +639,7 @@ export default function EventDetailPage() {
             {/* Coordinators — only rendered when event.coordinators[] is non-empty */}
             {coordinators.length > 0 && (
               <div className="rounded-xl bg-surface-container-lowest p-4 shadow-sm flex flex-col gap-3">
-                <span className="text-[10px] uppercase tracking-wider text-outline font-semibold">Point of Contact</span>
+                <span className="text-xs uppercase tracking-wider text-outline font-semibold">Point of Contact</span>
                 {coordinators.map(c => (
                   <div key={c.phone} className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center text-on-primary text-[12px] font-bold shrink-0">
@@ -647,7 +647,7 @@ export default function EventDetailPage() {
                     </div>
                     <div className="flex flex-col min-w-0">
                       <span className="text-[13px] text-on-surface font-semibold truncate">{c.name}</span>
-                      <a href={`tel:${c.phone}`} className="text-[11px] text-primary hover:underline">
+                      <a href={`tel:${c.phone}`} className="text-xs text-primary hover:underline">
                         {c.phone}
                       </a>
                     </div>

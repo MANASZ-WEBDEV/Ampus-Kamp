@@ -252,8 +252,8 @@ export function ExtractionConfirmForm({ rawMessage, result, onBack }: Extraction
         {required && <span className="text-error">*</span>}
         {uncertain.has(field) && <UncertainBadge />}
         {editedFields.has(field) && !uncertain.has(field) && (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] font-bold border border-primary/20">
-            <span className="material-symbols-outlined text-[11px]">edit</span>
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-bold border border-primary/20">
+            <span className="material-symbols-outlined text-xs">edit</span>
             edited
           </span>
         )}
@@ -289,18 +289,18 @@ export function ExtractionConfirmForm({ rawMessage, result, onBack }: Extraction
 
       {/* ── Stats bar ────────────────────────────────────────────────────── */}
       <div className="flex items-center gap-3 p-3 rounded-xl bg-surface-container-low border border-outline-variant/20">
-        <div className="flex items-center gap-1.5 text-[11px] font-label-sm text-on-surface-variant">
+        <div className="flex items-center gap-1.5 text-xs font-label-sm text-on-surface-variant">
           <span className="material-symbols-outlined text-[16px] text-primary">auto_awesome</span>
           {10 - uncertain.size} / 10 fields extracted
         </div>
         {uncertain.size > 0 && (
-          <div className="flex items-center gap-1 text-[11px] font-label-sm text-yellow-600 dark:text-yellow-400">
+          <div className="flex items-center gap-1 text-xs font-label-sm text-yellow-600 dark:text-yellow-400">
             <span className="material-symbols-outlined text-[14px]">warning</span>
             {uncertain.size} need review
           </div>
         )}
         {editedFields.size > 0 && (
-          <div className="flex items-center gap-1 text-[11px] font-label-sm text-primary ml-auto">
+          <div className="flex items-center gap-1 text-xs font-label-sm text-primary ml-auto">
             <span className="material-symbols-outlined text-[14px]">edit</span>
             {editedFields.size} edited
           </div>
@@ -349,7 +349,7 @@ export function ExtractionConfirmForm({ rawMessage, result, onBack }: Extraction
               <div className={`w-9 h-9 rounded-full flex items-center justify-center ${t.color}`}>
                 <span className="material-symbols-outlined text-[18px]">{t.icon}</span>
               </div>
-              <span className="font-label-sm text-[10px] text-on-surface font-bold">{t.label}</span>
+              <span className="font-label-sm text-xs text-on-surface font-bold">{t.label}</span>
             </button>
           ))}
         </div>
@@ -507,7 +507,7 @@ export function ExtractionConfirmForm({ rawMessage, result, onBack }: Extraction
               At least 1 Female Member Mandatory
               {uncertain.has('requiresFemale') && <UncertainBadge />}
             </div>
-            <div className="font-body-sm text-[11px] text-on-surface-variant">
+            <div className="font-body-sm text-xs text-on-surface-variant">
               Enforce gender diversity in registered teams (e.g. SIH hackathon criterion)
             </div>
           </div>

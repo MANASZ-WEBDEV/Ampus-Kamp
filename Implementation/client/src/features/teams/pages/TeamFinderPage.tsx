@@ -300,7 +300,7 @@ export default function TeamFinderPage() {
               <span className="material-symbols-outlined text-[18px] text-primary">mark_email_unread</span>
               My Squad Applications
               {pendingInboxCount > 0 && (
-                <span className="inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-secondary-container text-on-secondary-fixed text-[10px] font-bold">
+                <span className="inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-secondary-container text-on-secondary-fixed text-xs font-bold">
                   {pendingInboxCount}
                 </span>
               )}
@@ -324,7 +324,7 @@ export default function TeamFinderPage() {
 
           <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container text-on-surface font-label-sm text-[11px] tracking-wider uppercase mb-3">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container text-on-surface font-label-sm text-xs tracking-wider uppercase mb-3">
                 <span className="w-2 h-2 rounded-full bg-emerald-500" />
                 <span className="font-bold text-secondary">Live Campus Matchmaking</span>
                 <span className="text-outline-variant">•</span>
@@ -351,8 +351,8 @@ export default function TeamFinderPage() {
                     <span className={`font-code-sm text-[1.25rem] font-bold ${k.color}`}>{k.value}</span>
                     <span className="material-symbols-outlined text-outline text-[18px]">{k.icon}</span>
                   </div>
-                  <span className="font-label-sm text-[11px] text-on-surface-variant">{k.label}</span>
-                  <span className="font-label-sm text-[10px] text-outline">{k.sub}</span>
+                  <span className="font-label-sm text-xs text-on-surface-variant">{k.label}</span>
+                  <span className="font-label-sm text-xs text-outline">{k.sub}</span>
                 </div>
               ))}
             </div>
@@ -373,7 +373,7 @@ export default function TeamFinderPage() {
                 placeholder="Search by team title, role needed, leader name, or event..."
                 className="w-full h-11 pl-10 pr-14 rounded-lg bg-surface-container-low text-on-surface placeholder:text-outline font-body-sm text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
               />
-              <div className="absolute right-3 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-surface-container-high text-outline text-[10px] font-code-sm uppercase tracking-wide">
+              <div className="absolute right-3 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-surface-container-high text-outline text-xs font-code-sm uppercase tracking-wide">
                 ⌘K
               </div>
             </div>
@@ -619,17 +619,17 @@ export default function TeamFinderPage() {
                     <div className="flex flex-wrap items-center gap-2">
                       <button
                         onClick={() => navigate(`/events/${post.eventId}`)}
-                        className="px-2.5 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-[10px] uppercase tracking-wider font-bold hover:underline"
+                        className="px-2.5 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-xs uppercase tracking-wider font-bold hover:underline"
                       >
                         {eventType} • {eventTitle}
                       </button>
                       {eventRequiresFemale && (
-                        <span className="px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-[10px] font-bold flex items-center gap-1">
+                        <span className="px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-xs font-bold flex items-center gap-1">
                           <span className="material-symbols-outlined text-[12px]">diversity_3</span>
                           1 female required
                         </span>
                       )}
-                      <span className={`px-2.5 py-0.5 rounded-full font-label-sm text-[10px] font-bold flex items-center gap-1 ${isFull
+                      <span className={`px-2.5 py-0.5 rounded-full font-label-sm text-xs font-bold flex items-center gap-1 ${isFull
                           ? 'bg-surface-container-high text-on-surface-variant'
                           : post.spotsLeft === 1
                             ? 'bg-secondary-fixed text-on-secondary-fixed'
@@ -659,7 +659,7 @@ export default function TeamFinderPage() {
                             {post.title}
                           </h2>
                           {post.isOwner && (
-                            <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] font-semibold">
+                            <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-semibold">
                               Your Post
                             </span>
                           )}
@@ -687,7 +687,7 @@ export default function TeamFinderPage() {
                       {post.rolesNeeded.map(role => (
                         <span
                           key={role}
-                          className="px-2.5 py-1 rounded-lg bg-surface-container text-on-surface-variant font-label-sm text-[11px] font-medium"
+                          className="px-2.5 py-1 rounded-lg bg-surface-container text-on-surface-variant font-label-sm text-xs font-medium"
                         >
                           {role}
                         </span>

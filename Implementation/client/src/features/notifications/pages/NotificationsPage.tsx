@@ -170,7 +170,7 @@ function NotifRow({ notif }: { notif: AppNotification }) {
           </p>
           <span
             title={new Date(notif.createdAt).toLocaleString('en-IN')}
-            className="text-[10px] text-on-surface-variant shrink-0 mt-0.5"
+            className="text-xs text-on-surface-variant shrink-0 mt-0.5"
           >
             {relativeTime(notif.createdAt)}
           </span>

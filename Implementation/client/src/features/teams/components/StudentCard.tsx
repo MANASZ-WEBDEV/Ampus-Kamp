@@ -53,7 +53,7 @@ export function StudentCard({ person, eventId, onReport }: StudentCardProps) {
           </div>
           <div>
             <p className="font-title-sm text-sm font-semibold text-on-surface">{person.name}</p>
-            <p className="font-body-sm text-[10px] text-on-surface-variant">
+            <p className="font-body-sm text-xs text-on-surface-variant">
               {person.department.code}
               {person.year ? ` · ${person.year}${['st','nd','rd'][person.year-1]??'th'} Year` : ''}
             </p>
@@ -64,7 +64,7 @@ export function StudentCard({ person, eventId, onReport }: StudentCardProps) {
         {person.isLooking && (
           <span className="flex items-center gap-1 px-2 py-0.5 rounded-full
                            bg-primary/10 text-primary border border-primary/20
-                           font-label-sm text-[10px] font-medium shrink-0">
+                           font-label-sm text-xs font-medium shrink-0">
             <span className="material-symbols-outlined text-[12px]">search</span>
             Looking
           </span>
@@ -78,14 +78,14 @@ export function StudentCard({ person, eventId, onReport }: StudentCardProps) {
             <span
               key={skill}
               className="px-2 py-0.5 rounded-lg bg-secondary/10 text-secondary
-                         font-label-sm text-[10px] font-medium"
+                         font-label-sm text-xs font-medium"
             >
               {skill}
             </span>
           ))}
           {person.skills.length > 6 && (
             <span className="px-2 py-0.5 rounded-lg bg-surface-container
-                             text-on-surface-variant font-label-sm text-[10px]">
+                             text-on-surface-variant font-label-sm text-xs">
               +{person.skills.length - 6}
             </span>
           )}

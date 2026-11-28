@@ -151,7 +151,7 @@ export default function TeamCommandHubPage() {
                 <span className="material-symbols-outlined text-[14px]">chevron_right</span>
                 <span className="text-primary font-label-lg">Team Requests Hub</span>
               </nav>
-              <div className="flex items-center gap-2 font-code-sm text-[11px] text-on-surface-variant mt-1">
+              <div className="flex items-center gap-2 font-code-sm text-xs text-on-surface-variant mt-1">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                 <span>Ledger Node: INVENTUM-CAMPUS-04 (Synced)</span>
                 <span className="text-outline">•</span>
@@ -180,7 +180,7 @@ export default function TeamCommandHubPage() {
         <section className="w-full pb-6">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-5">
             <div className="max-w-3xl">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 text-primary font-label-md text-[11px] mb-2">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 text-primary font-label-md text-xs mb-2">
                 <span className="material-symbols-outlined text-[15px]" style={{ fontVariationSettings: "'FILL' 1" }}>shield_person</span>
                 Squad Coordination Desk
               </div>
@@ -211,8 +211,8 @@ export default function TeamCommandHubPage() {
                 </div>
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="font-label-md text-[10px] text-outline uppercase tracking-wider">{k.label}</span>
-                    <span className={`px-1.5 py-0.5 rounded-full font-label-sm text-[10px] ${k.badgeCls}`}>{k.badge}</span>
+                    <span className="font-label-md text-xs text-outline uppercase tracking-wider">{k.label}</span>
+                    <span className={`px-1.5 py-0.5 rounded-full font-label-sm text-xs ${k.badgeCls}`}>{k.badge}</span>
                   </div>
                   <div className="font-headline-lg text-[1.75rem] text-on-surface font-bold">{k.value}</div>
                 </div>
@@ -234,7 +234,7 @@ export default function TeamCommandHubPage() {
             <div>
               <div className="font-headline-sm text-[1rem] text-on-surface font-semibold flex items-center gap-2">
                 Registration Lock Warning
-                <span className="font-code-sm text-[11px] text-on-secondary-container font-semibold">[SIH-T-48H]</span>
+                <span className="font-code-sm text-xs text-on-secondary-container font-semibold">[SIH-T-48H]</span>
               </div>
               <p className="font-body-sm text-[12px] text-on-surface-variant mt-0.5 leading-relaxed">
                 Squad leaders must confirm final rosters before official competition portals seal submissions in 48 hours. Accepted members gain instant access to encrypted WhatsApp Squad channels and institutional on-duty slips.
@@ -262,7 +262,7 @@ export default function TeamCommandHubPage() {
                       : 'text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface'
                   }`}>
                   <span>{tab.label}</span>
-                  <span className={`px-1.5 py-0.5 rounded-full text-[11px] font-bold ${
+                  <span className={`px-1.5 py-0.5 rounded-full text-xs font-bold ${
                     activeTab === tab.id
                       ? 'bg-secondary-container text-on-secondary-fixed'
                       : 'bg-surface-container text-outline'
@@ -313,15 +313,15 @@ export default function TeamCommandHubPage() {
                         loading="lazy"
                       />
                       {app.state === 'accepted' ? (
-                        <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[11px]">
+                        <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs">
                           <span className="material-symbols-outlined text-[13px]">check</span>
                         </div>
                       ) : app.state === 'review' ? (
-                        <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-secondary-container text-on-secondary-fixed flex items-center justify-center text-[11px]">
+                        <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-secondary-container text-on-secondary-fixed flex items-center justify-center text-xs">
                           <span className="material-symbols-outlined text-[13px]">precision_manufacturing</span>
                         </div>
                       ) : (
-                        <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[11px]">
+                        <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs">
                           <span className="material-symbols-outlined text-[13px]">verified</span>
                         </div>
                       )}
@@ -332,18 +332,18 @@ export default function TeamCommandHubPage() {
                       <div className="flex items-center gap-2 flex-wrap">
                         <h3 className="font-headline-md text-[1.125rem] text-on-surface font-bold">{app.name}</h3>
                         {app.match && (
-                          <span className="px-1.5 py-0.5 rounded bg-surface-container text-primary font-code-sm text-[11px] font-semibold">{app.match}</span>
+                          <span className="px-1.5 py-0.5 rounded bg-surface-container text-primary font-code-sm text-xs font-semibold">{app.match}</span>
                         )}
-                        <span className={`px-1.5 py-0.5 rounded font-label-sm text-[11px] font-semibold flex items-center gap-1 ${app.tagCls}`}>
+                        <span className={`px-1.5 py-0.5 rounded font-label-sm text-xs font-semibold flex items-center gap-1 ${app.tagCls}`}>
                           {app.state === 'accepted' && <span className="material-symbols-outlined text-[13px]">done_all</span>}
                           {app.tag}
                         </span>
                       </div>
                       <p className="font-body-sm text-[12px] text-on-surface-variant mt-0.5">{app.info}</p>
                       {app.state === 'accepted' ? (
-                        <div className="font-label-sm text-[11px] text-primary font-semibold mt-0.5">Squad: {app.squad}</div>
+                        <div className="font-label-sm text-xs text-primary font-semibold mt-0.5">Squad: {app.squad}</div>
                       ) : (
-                        <div className="flex items-center gap-3 mt-1 text-[11px] font-label-md text-outline flex-wrap">
+                        <div className="flex items-center gap-3 mt-1 text-xs font-label-md text-outline flex-wrap">
                           {app.dept && (
                             <span className="flex items-center gap-1">
                               <span className="material-symbols-outlined text-[14px]">school</span>
@@ -364,16 +364,16 @@ export default function TeamCommandHubPage() {
 
                   {/* Squad badge / token */}
                   {app.state === 'accepted' ? (
-                    <div className="flex items-center gap-1.5 font-code-sm text-[11px] text-outline flex-shrink-0">
+                    <div className="flex items-center gap-1.5 font-code-sm text-xs text-outline flex-shrink-0">
                       <span className="material-symbols-outlined text-[16px] text-emerald-600">lock</span>
                       {app.acceptedToken}
                     </div>
                   ) : (
                     <div className="flex-shrink-0 sm:text-right">
-                      <span className="px-3 py-1.5 rounded-full bg-surface-container-high text-on-surface font-label-md text-[11px] inline-block">
+                      <span className="px-3 py-1.5 rounded-full bg-surface-container-high text-on-surface font-label-md text-xs inline-block">
                         {app.squad}
                       </span>
-                      <div className={`font-label-sm text-[11px] font-semibold mt-1 ${app.roleCls}`}>{app.role}</div>
+                      <div className={`font-label-sm text-xs font-semibold mt-1 ${app.roleCls}`}>{app.role}</div>
                     </div>
                   )}
                 </div>
@@ -412,7 +412,7 @@ export default function TeamCommandHubPage() {
                   <>
                     {/* Pitch quote */}
                     <div className="bg-surface-container-low rounded-lg p-4 mb-4">
-                      <div className="flex items-center gap-1.5 font-label-sm text-[10px] text-primary uppercase font-bold mb-1.5">
+                      <div className="flex items-center gap-1.5 font-label-sm text-xs text-primary uppercase font-bold mb-1.5">
                         <span className="material-symbols-outlined text-[14px]">format_quote</span>
                         Candidate Pitch
                       </div>
@@ -421,12 +421,12 @@ export default function TeamCommandHubPage() {
 
                     {/* Skills */}
                     <div className="mb-4">
-                      <div className="font-label-sm text-[10px] text-outline uppercase tracking-wider mb-2">
+                      <div className="font-label-sm text-xs text-outline uppercase tracking-wider mb-2">
                         {app.state === 'review' ? 'Technical Competencies' : 'Validated Tech Stack & Skills'}
                       </div>
                       <div className="flex flex-wrap gap-1.5">
                         {app.skills.map(s => (
-                          <span key={s} className="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface font-code-sm text-[11px]">{s}</span>
+                          <span key={s} className="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface font-code-sm text-xs">{s}</span>
                         ))}
                       </div>
                     </div>
@@ -454,7 +454,7 @@ export default function TeamCommandHubPage() {
                     {/* Action bar */}
                     <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pt-3 border-t border-outline-variant/10">
                       {app.footerNote && (
-                        <div className="flex items-center gap-1.5 font-label-md text-[11px] text-outline">
+                        <div className="flex items-center gap-1.5 font-label-md text-xs text-outline">
                           <span className="material-symbols-outlined text-[16px]">{app.footerIcon}</span>
                           <span>{app.footerNote}</span>
                         </div>
@@ -490,19 +490,19 @@ export default function TeamCommandHubPage() {
                   <span className="material-symbols-outlined text-primary text-[20px]">groups</span>
                   Squad Roster Status
                 </h2>
-                <span className="font-code-sm text-[10px] text-outline">LIVE SYNC</span>
+                <span className="font-code-sm text-xs text-outline">LIVE SYNC</span>
               </div>
 
               {/* Squad 1 */}
               <div className="py-4 border-b border-outline-variant/10">
                 <div className="flex items-center justify-between mb-1">
                   <span className="font-label-lg text-[13px] font-bold text-on-surface">Team NeuroPulse</span>
-                  <span className="font-label-sm text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-semibold">4 / 6 Filled</span>
+                  <span className="font-label-sm text-xs px-1.5 py-0.5 rounded bg-primary/10 text-primary font-semibold">4 / 6 Filled</span>
                 </div>
-                <p className="font-body-sm text-[11px] text-on-surface-variant mb-3">Smart India Hackathon 2026 • Captain: Aarav Sharma</p>
+                <p className="font-body-sm text-xs text-on-surface-variant mb-3">Smart India Hackathon 2026 • Captain: Aarav Sharma</p>
                 <div className="flex items-center gap-1.5">
                   {['AS', 'PN', 'VS', 'RK'].map((ini, i) => (
-                    <div key={ini} className={`w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-bold ${
+                    <div key={ini} className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold ${
                       i === 0 ? 'bg-primary-container text-on-primary' :
                       i === 3 ? 'bg-emerald-600 text-white' :
                       'bg-surface-container-highest text-on-surface'
@@ -514,7 +514,7 @@ export default function TeamCommandHubPage() {
                   <div className="w-8 h-8 rounded-full bg-surface-container-low flex items-center justify-center text-outline">
                     <span className="material-symbols-outlined text-[16px]">add</span>
                   </div>
-                  <span className="ml-1 font-label-sm text-[11px] text-secondary font-semibold">2 Spots Left</span>
+                  <span className="ml-1 font-label-sm text-xs text-secondary font-semibold">2 Spots Left</span>
                 </div>
               </div>
 
@@ -522,12 +522,12 @@ export default function TeamCommandHubPage() {
               <div className="pt-4">
                 <div className="flex items-center justify-between mb-1">
                   <span className="font-label-lg text-[13px] font-bold text-on-surface">Team MechaVolt</span>
-                  <span className="font-label-sm text-[10px] px-1.5 py-0.5 rounded bg-secondary-container/20 text-on-secondary-container font-semibold">2 / 4 Filled</span>
+                  <span className="font-label-sm text-xs px-1.5 py-0.5 rounded bg-secondary-container/20 text-on-secondary-container font-semibold">2 / 4 Filled</span>
                 </div>
-                <p className="font-body-sm text-[11px] text-on-surface-variant mb-3">RoboWars 2026 • Captain: Priya Nair</p>
+                <p className="font-body-sm text-xs text-on-surface-variant mb-3">RoboWars 2026 • Captain: Priya Nair</p>
                 <div className="flex items-center gap-1.5">
                   {['PN', 'KD'].map((ini, i) => (
-                    <div key={ini} className={`w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-bold ${
+                    <div key={ini} className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold ${
                       i === 0 ? 'bg-secondary text-on-secondary' : 'bg-surface-container-highest text-on-surface'
                     }`}>{ini}</div>
                   ))}
@@ -537,7 +537,7 @@ export default function TeamCommandHubPage() {
                   <div className="w-8 h-8 rounded-full bg-surface-container-low flex items-center justify-center text-outline">
                     <span className="material-symbols-outlined text-[16px]">add</span>
                   </div>
-                  <span className="ml-1 font-label-sm text-[11px] text-error font-semibold">2 Needed</span>
+                  <span className="ml-1 font-label-sm text-xs text-error font-semibold">2 Needed</span>
                 </div>
               </div>
             </section>
@@ -555,10 +555,10 @@ export default function TeamCommandHubPage() {
                 <div className="p-3 bg-surface-container-low rounded-lg flex flex-col gap-1">
                   <div className="flex items-center justify-between">
                     <span className="font-label-lg text-[12px] font-bold text-on-surface">Solaris Autonomous Rover</span>
-                    <span className="font-code-sm text-[11px] text-secondary font-semibold">18h left</span>
+                    <span className="font-code-sm text-xs text-secondary font-semibold">18h left</span>
                   </div>
-                  <p className="font-body-sm text-[11px] text-on-surface-variant">Applied for: Sensor Fusion Lead</p>
-                  <div className="flex items-center gap-1.5 mt-1 font-label-sm text-[10px] text-outline">
+                  <p className="font-body-sm text-xs text-on-surface-variant">Applied for: Sensor Fusion Lead</p>
+                  <div className="flex items-center gap-1.5 mt-1 font-label-sm text-xs text-outline">
                     <span className="w-2 h-2 rounded-full bg-amber-500" />
                     Under Review by Captain (Aarav S.)
                   </div>
@@ -566,10 +566,10 @@ export default function TeamCommandHubPage() {
                 <div className="p-3 bg-surface-container-low rounded-lg flex flex-col gap-1">
                   <div className="flex items-center justify-between">
                     <span className="font-label-lg text-[12px] font-bold text-on-surface">Quantum Sprint</span>
-                    <span className="font-code-sm text-[11px] text-emerald-600 font-semibold">Confirmed</span>
+                    <span className="font-code-sm text-xs text-emerald-600 font-semibold">Confirmed</span>
                   </div>
-                  <p className="font-body-sm text-[11px] text-on-surface-variant">Applied for: Frontend Architect</p>
-                  <div className="flex items-center gap-1.5 mt-1 font-label-sm text-[11px] text-emerald-700 font-semibold">
+                  <p className="font-body-sm text-xs text-on-surface-variant">Applied for: Frontend Architect</p>
+                  <div className="flex items-center gap-1.5 mt-1 font-label-sm text-xs text-emerald-700 font-semibold">
                     <span className="material-symbols-outlined text-[14px]">event_available</span>
                     Interview Offered • Tomorrow 5:00 PM
                   </div>
@@ -599,7 +599,7 @@ export default function TeamCommandHubPage() {
                     </div>
                     <div>
                       <div className="font-label-md text-[12px] font-bold text-on-surface">{r.title}</div>
-                      <p className="font-body-sm text-[11px] text-on-surface-variant">
+                      <p className="font-body-sm text-xs text-on-surface-variant">
                         {r.desc}{r.extra && <span className={` font-semibold ml-1 ${r.extraCls}`}>{r.extra}</span>}
                       </p>
                     </div>
@@ -615,11 +615,11 @@ export default function TeamCommandHubPage() {
                   <span className="material-symbols-outlined text-[22px]">fingerprint</span>
                 </div>
                 <div className="min-w-0">
-                  <div className="font-label-md text-[10px] uppercase tracking-wider text-outline font-bold">Institutional Trust Ledger</div>
-                  <div className="font-code-sm text-[11px] font-semibold truncate text-primary">#REQ-8891-ECDSA-VERIFIED</div>
+                  <div className="font-label-md text-xs uppercase tracking-wider text-outline font-bold">Institutional Trust Ledger</div>
+                  <div className="font-code-sm text-xs font-semibold truncate text-primary">#REQ-8891-ECDSA-VERIFIED</div>
                 </div>
               </div>
-              <p className="font-body-sm text-[11px] text-on-surface-variant mt-3 leading-snug">
+              <p className="font-body-sm text-xs text-on-surface-variant mt-3 leading-snug">
                 All team invitations and acceptances are cryptographically sealed with the campus ECDSA-256 ledger to preserve project intellectual property rights.
               </p>
             </section>

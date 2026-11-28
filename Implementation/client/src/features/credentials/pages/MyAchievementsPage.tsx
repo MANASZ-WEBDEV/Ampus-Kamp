@@ -65,7 +65,7 @@ export default function MyAchievementsPage() {
             <div key={stat.label}
                  className="bg-on-primary/10 rounded-xl px-3 py-2.5 text-center">
               <p className={`text-2xl font-bold ${stat.color}`}>{stat.value}</p>
-              <p className="text-on-primary/70 text-[10px] font-medium uppercase tracking-wide">
+              <p className="text-on-primary/70 text-xs font-medium uppercase tracking-wide">
                 {stat.label}
               </p>
             </div>
@@ -89,7 +89,7 @@ export default function MyAchievementsPage() {
             >
               {tab.label}
               {tab.key !== 'all' && counts[tab.key as keyof typeof counts] > 0 && (
-                <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-semibold
+                <span className={`text-xs px-1.5 py-0.5 rounded-full font-semibold
                   ${activeTab === tab.key ? 'bg-primary text-on-primary' : 'bg-surface-container text-on-surface-variant'}`}>
                   {counts[tab.key as keyof typeof counts]}
                 </span>

@@ -16,7 +16,7 @@ interface TypeBadgeProps { type: EventType }
 export function EventTypeBadge({ type }: TypeBadgeProps) {
   const { label, color } = TYPE_META[type];
   return (
-    <span className={`inline-flex items-center font-label-sm text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider ${color}`}>
+    <span className={`inline-flex items-center font-label-sm text-xs font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider ${color}`}>
       {label}
     </span>
   );
@@ -32,7 +32,7 @@ interface StatusBadgeProps {
 export function EventStatusBadge({ status, deadline }: StatusBadgeProps) {
   if (status === 'draft') {
     return (
-      <span className="inline-flex items-center gap-1 font-label-sm text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant uppercase tracking-wider">
+      <span className="inline-flex items-center gap-1 font-label-sm text-xs font-bold px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant uppercase tracking-wider">
         <span className="material-symbols-outlined text-[12px]">edit_note</span>
         Draft
       </span>
@@ -40,7 +40,7 @@ export function EventStatusBadge({ status, deadline }: StatusBadgeProps) {
   }
   if (status === 'archived') {
     return (
-      <span className="inline-flex items-center gap-1 font-label-sm text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant uppercase tracking-wider">
+      <span className="inline-flex items-center gap-1 font-label-sm text-xs font-bold px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant uppercase tracking-wider">
         <span className="material-symbols-outlined text-[12px]">archive</span>
         Archived
       </span>
@@ -48,7 +48,7 @@ export function EventStatusBadge({ status, deadline }: StatusBadgeProps) {
   }
   if (status === 'concluded') {
     return (
-      <span className="inline-flex items-center gap-1 font-label-sm text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant uppercase tracking-wider">
+      <span className="inline-flex items-center gap-1 font-label-sm text-xs font-bold px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant uppercase tracking-wider">
         <span className="material-symbols-outlined text-[12px]">verified</span>
         Concluded
       </span>
@@ -56,7 +56,7 @@ export function EventStatusBadge({ status, deadline }: StatusBadgeProps) {
   }
   if (status === 'registration_closed') {
     return (
-      <span className="inline-flex items-center gap-1 font-label-sm text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container uppercase tracking-wider">
+      <span className="inline-flex items-center gap-1 font-label-sm text-xs font-bold px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container uppercase tracking-wider">
         <span className="material-symbols-outlined text-[12px]">lock_clock</span>
         Reg. Closed
       </span>
@@ -69,7 +69,7 @@ export function EventStatusBadge({ status, deadline }: StatusBadgeProps) {
     const hours = diff / (1000 * 60 * 60);
     if (hours > 0 && hours < 48) {
       return (
-        <span className="inline-flex items-center gap-1 font-label-sm text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-error text-on-error uppercase tracking-wider animate-pulse">
+        <span className="inline-flex items-center gap-1 font-label-sm text-xs font-bold px-2.5 py-0.5 rounded-full bg-error text-on-error uppercase tracking-wider animate-pulse">
           <span className="material-symbols-outlined text-[12px]">whatshot</span>
           Closing Soon
         </span>
@@ -97,7 +97,7 @@ export function DeadlineCountdown({ deadline, status, className = '' }: Deadline
 
   if (diff < 0 || status === 'registration_closed' || status === 'concluded' || status === 'archived') {
     return (
-      <span className={`inline-flex items-center gap-1 font-code-sm text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-black/60 text-white backdrop-blur-sm ${className}`}>
+      <span className={`inline-flex items-center gap-1 font-code-sm text-xs font-bold px-2.5 py-0.5 rounded-full bg-black/60 text-white backdrop-blur-sm ${className}`}>
         <span className="material-symbols-outlined text-[13px]">{status === 'concluded' ? 'verified' : 'lock'}</span>
         {status === 'concluded' ? 'Concluded' : 'Reg. Closed'}
       </span>
@@ -109,7 +109,7 @@ export function DeadlineCountdown({ deadline, status, className = '' }: Deadline
   const icon     = isUrgent ? 'bolt' : days < 7 ? 'schedule' : 'hourglass_top';
 
   return (
-    <span className={`inline-flex items-center gap-1 font-code-sm text-[11px] font-bold px-2.5 py-0.5 rounded-full backdrop-blur-sm shadow-sm ${
+    <span className={`inline-flex items-center gap-1 font-code-sm text-xs font-bold px-2.5 py-0.5 rounded-full backdrop-blur-sm shadow-sm ${
       isUrgent
         ? 'bg-secondary-fixed text-on-secondary-fixed animate-pulse'
         : 'bg-secondary-fixed text-on-secondary-fixed'

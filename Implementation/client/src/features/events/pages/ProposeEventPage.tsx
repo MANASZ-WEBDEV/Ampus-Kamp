@@ -349,7 +349,7 @@ export default function ProposeEventPage() {
                       <div key={idx} className="px-3 py-2 rounded-xl bg-surface-container-low/70 text-sm">
                         <div className="flex items-center gap-2 text-xs text-on-surface-variant">
                           <strong className="text-on-surface">{c.name}</strong>
-                          <span className="uppercase text-[10px] px-1.5 py-0.5 rounded bg-surface-container">{c.role}</span>
+                          <span className="uppercase text-xs px-1.5 py-0.5 rounded bg-surface-container">{c.role}</span>
                         </div>
                         <p className="text-sm text-on-surface mt-0.5">{c.text}</p>
                       </div>

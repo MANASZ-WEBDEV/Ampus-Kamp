@@ -136,13 +136,13 @@ function TeamPostRow({ post }: { post: TeamPostSummary }) {
 
           {hasSpots ? (
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full
-                             bg-primary/10 text-primary font-code-sm text-[11px] font-semibold shrink-0">
+                             bg-primary/10 text-primary font-code-sm text-xs font-semibold shrink-0">
               <span className="material-symbols-outlined text-[13px]">group_add</span>
               {post.spotsLeft}/{post.spotsTotal} left
             </span>
           ) : (
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full
-                             bg-secondary-container/40 text-secondary font-label-sm text-[11px] font-semibold shrink-0">
+                             bg-secondary-container/40 text-secondary font-label-sm text-xs font-semibold shrink-0">
               Open
             </span>
           )}
@@ -155,7 +155,7 @@ function TeamPostRow({ post }: { post: TeamPostSummary }) {
             {post.title}
           </h4>
           {post.ownerName && (
-            <p className="font-body-sm text-[11px] text-on-surface-variant mt-0.5">
+            <p className="font-body-sm text-xs text-on-surface-variant mt-0.5">
               Posted by <span className="font-medium text-on-surface">{post.ownerName}</span>
             </p>
           )}
@@ -174,13 +174,13 @@ function TeamPostRow({ post }: { post: TeamPostSummary }) {
             {post.requiredSkills.slice(0, 3).map(s => (
               <span key={s}
                 className="px-2 py-0.5 rounded-md bg-secondary/10 text-secondary
-                           font-code-sm text-[11px] font-medium">
+                           font-code-sm text-xs font-medium">
                 {s}
               </span>
             ))}
             {post.requiredSkills.length > 3 && (
               <span className="px-2 py-0.5 rounded-md bg-surface-container text-on-surface-variant
-                               font-code-sm text-[11px]">
+                               font-code-sm text-xs">
                 +{post.requiredSkills.length - 3}
               </span>
             )}
@@ -190,7 +190,7 @@ function TeamPostRow({ post }: { post: TeamPostSummary }) {
 
       {/* Footer CTA */}
       <div className="pt-2 border-t border-outline-variant/15 flex items-center justify-between">
-        <span className="font-label-sm text-[11px] text-on-surface-variant">
+        <span className="font-label-sm text-xs text-on-surface-variant">
           {post.requiredSkills.length === 0 ? 'All skills welcome' : `${post.requiredSkills.length} role${post.requiredSkills.length !== 1 ? 's' : ''} needed`}
         </span>
         <span className="font-label-md text-label-md text-secondary flex items-center gap-0.5

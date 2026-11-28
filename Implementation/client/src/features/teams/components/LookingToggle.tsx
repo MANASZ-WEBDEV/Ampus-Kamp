@@ -50,7 +50,7 @@ export function LookingToggle({ eventId, isLooking, lookingCount, embedded }: Lo
                 {isLooking ? 'You\'re looking for a team' : 'Looking for a team?'}
               </p>
               {embedded && (
-                <span className="text-[9px] font-bold tracking-widest uppercase px-1.5 py-0.5 rounded bg-primary/10 text-primary">
+                <span className="text-xs font-bold tracking-widest uppercase px-1.5 py-0.5 rounded bg-primary/10 text-primary">
                   For You
                 </span>
               )}
@@ -103,7 +103,7 @@ export function LookingToggle({ eventId, isLooking, lookingCount, embedded }: Lo
       {!isLooking && expanded && (
         <div className="border-t border-outline-variant/15 px-4 pb-4 pt-3 flex flex-col gap-2">
           <label htmlFor={`looking-note-${eventId}`}
-            className="font-label-sm text-[10px] text-on-surface-variant uppercase tracking-wider">
+            className="font-label-sm text-xs text-on-surface-variant uppercase tracking-wider">
             Short note (optional)
           </label>
           <input

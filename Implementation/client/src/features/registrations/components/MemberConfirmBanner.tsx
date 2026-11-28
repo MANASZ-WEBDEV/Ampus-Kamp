@@ -39,7 +39,7 @@ export function MemberConfirmBanner({
               Team: <span className="font-medium text-on-surface">{reg.teamName}</span>
             </p>
           )}
-          <p className="font-body-sm text-[10px] text-on-surface-variant mt-0.5">
+          <p className="font-body-sm text-xs text-on-surface-variant mt-0.5">
             {reg.members.filter(m => m.status === 'confirmed').length} member{reg.members.filter(m => m.status === 'confirmed').length !== 1 ? 's' : ''} confirmed so far
           </p>
         </div>
@@ -79,7 +79,7 @@ export function MemberConfirmBanner({
         </button>
       </div>
 
-      <p className="font-label-sm text-[9px] text-on-surface-variant text-center">
+      <p className="font-label-sm text-xs text-on-surface-variant text-center">
         Declining frees your spot — the leader can invite someone else.
       </p>
     </div>

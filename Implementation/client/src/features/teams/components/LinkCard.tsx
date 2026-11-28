@@ -58,7 +58,7 @@ export function LinkCard({ link, box }: LinkCardProps) {
               <p className="font-title-sm text-sm font-semibold text-on-surface">
                 {otherPerson.name}
               </p>
-              <p className="font-body-sm text-[10px] text-on-surface-variant">
+              <p className="font-body-sm text-xs text-on-surface-variant">
                 {box === 'in'
                   ? (link.direction === 'connect' ? 'wants to connect with you' : 'wants to join your team')
                   : 'your request'}
@@ -69,7 +69,7 @@ export function LinkCard({ link, box }: LinkCardProps) {
 
           {/* Status chip + safety overflow (incoming only) */}
           <div className="flex items-center gap-1 shrink-0">
-            <span className={`flex items-center gap-1 font-label-sm text-[10px] ${cfg.color}`}>
+            <span className={`flex items-center gap-1 font-label-sm text-xs ${cfg.color}`}>
               <span className="material-symbols-outlined text-[14px]">{cfg.icon}</span>
               {cfg.label}
             </span>
@@ -95,7 +95,7 @@ export function LinkCard({ link, box }: LinkCardProps) {
                 to={`/events/${link.eventId}`}
                 className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full
                            bg-secondary-container/40 hover:bg-secondary-container/70
-                           text-secondary font-label-sm text-[11px] font-medium transition-colors"
+                           text-secondary font-label-sm text-xs font-medium transition-colors"
               >
                 <span className="material-symbols-outlined text-[13px]">emoji_events</span>
                 <span className="truncate max-w-[260px]">
@@ -106,7 +106,7 @@ export function LinkCard({ link, box }: LinkCardProps) {
             )}
             {link.teamPostTitle && (
               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full
-                               bg-surface-container text-on-surface-variant font-label-sm text-[11px]">
+                               bg-surface-container text-on-surface-variant font-label-sm text-xs">
                 <span className="material-symbols-outlined text-[13px]">groups</span>
                 {link.teamPostTitle}
               </span>
@@ -179,7 +179,7 @@ export function LinkCard({ link, box }: LinkCardProps) {
                 )}
               </div>
               {!link.contact.phone && (
-                <p className="font-body-sm text-[11px] text-on-surface-variant">
+                <p className="font-body-sm text-xs text-on-surface-variant">
                   Want WhatsApp?{' '}
                   <Link to="/profile" className="text-primary font-medium hover:underline">
                     Add &amp; show your phone in Profile
@@ -195,7 +195,7 @@ export function LinkCard({ link, box }: LinkCardProps) {
 
         {/* ── Expiry warning (≤ 2 days left) ───────────────────────────── */}
         {link.status === 'pending' && daysLeft <= 2 && (
-          <p className="font-label-sm text-[10px] text-amber-600 flex items-center gap-1">
+          <p className="font-label-sm text-xs text-amber-600 flex items-center gap-1">
             <span className="material-symbols-outlined text-[12px]">warning</span>
             Expires in {daysLeft} day{daysLeft !== 1 ? 's' : ''}
           </p>

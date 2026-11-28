@@ -129,7 +129,7 @@ export default function PasteToPostPage() {
               ) : (
                 <div key={i} className="flex-1 flex flex-col items-center gap-1.5 p-3 rounded-xl bg-surface-container-low text-center">
                   <span className={`material-symbols-outlined text-[22px] ${step.color}`}>{step.icon}</span>
-                  <span className="font-label-sm text-[10px] text-on-surface-variant">{step.label}</span>
+                  <span className="font-label-sm text-xs text-on-surface-variant">{step.label}</span>
                 </div>
               )
             ))}

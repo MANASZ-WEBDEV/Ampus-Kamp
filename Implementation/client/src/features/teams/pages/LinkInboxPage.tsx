@@ -58,7 +58,7 @@ export default function LinkInboxPage() {
               {tab.label}
               {(tab.count ?? 0) > 0 && (
                 <span className="w-4 h-4 rounded-full bg-primary text-on-primary
-                                 font-label-sm text-[10px] flex items-center justify-center">
+                                 font-label-sm text-xs flex items-center justify-center">
                   {tab.count}
                 </span>
               )}
