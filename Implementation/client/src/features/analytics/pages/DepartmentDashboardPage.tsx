@@ -259,7 +259,7 @@ export default function DepartmentDashboardPage() {
                   14 student credential submissions approaching the 24h institutional SLA threshold.
                 </p>
               </div>
-              <button onClick={() => navigate('/verify')}
+              <button onClick={() => navigate('/credentials/verify')}
                 className="flex items-center gap-1 font-label-md text-[12px] text-primary hover:underline whitespace-nowrap flex-shrink-0">
                 Review Faculty Verification Queue →
               </button>

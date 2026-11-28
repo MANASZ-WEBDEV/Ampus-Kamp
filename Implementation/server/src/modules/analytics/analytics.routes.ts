@@ -10,17 +10,17 @@ export const analyticsRouter = Router();
 analyticsRouter.get(
   '/department-ranking',
   requireAuth,
-  requireRole(['dept_head', 'admin']),
+  requireRole(['faculty', 'dept_head', 'admin']),
   getRanking,
 );
 
 // ── GET /analytics/breakdown/:deptId ─────────────────────────────────────────
-// dept_head: own dept only (enforced in analytics.service, not here — service
+// faculty / dept_head: own dept only (enforced in analytics.service, not here — service
 // knows which deptId the caller owns; middleware only knows the role).
 analyticsRouter.get(
   '/breakdown/:deptId',
   requireAuth,
-  requireRole(['dept_head', 'admin']),
+  requireRole(['faculty', 'dept_head', 'admin']),
   getBreakdown,
 );
 

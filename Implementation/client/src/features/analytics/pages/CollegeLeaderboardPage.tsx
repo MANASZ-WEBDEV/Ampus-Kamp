@@ -524,7 +524,7 @@ export default function CollegeLeaderboardPage() {
                   <div className="font-label-sm text-xs text-outline uppercase tracking-wider mb-0.5">Pending Backlog</div>
                   <span className="font-label-md text-[13px] text-error font-bold">34 items college-wide</span>
                 </div>
-                <button onClick={() => navigate('/verify')}
+                <button onClick={() => navigate('/credentials/verify')}
                   className="px-2.5 py-1.5 rounded-lg bg-error-container text-on-error-container font-label-md text-xs font-semibold hover:bg-error/10 transition-colors">
                   Review Queue →
                 </button>

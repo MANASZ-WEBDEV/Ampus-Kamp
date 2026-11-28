@@ -162,7 +162,7 @@ export function AppRouter() {
           <Route path="/badges"              element={<ProtectedRoute><MyAchievementsPage /></ProtectedRoute>} />
           <Route path="/achievements/add"    element={<ProtectedRoute><AddAchievementPage /></ProtectedRoute>} />
           <Route path="/participations/add"  element={<ProtectedRoute roles={['student']}><AddParticipationPage /></ProtectedRoute>} />
-          <Route path="/verify"              element={<ProtectedRoute roles={['faculty','dept_head','admin']}><FacultyVerificationQueuePage /></ProtectedRoute>} />
+          <Route path="/credentials/verify"  element={<ProtectedRoute roles={['faculty','dept_head','admin']}><FacultyVerificationQueuePage /></ProtectedRoute>} />
 
           {/* ── F-8: Analytics & Department Dashboard ──────────────────────── */}
           {/* /analytics/:deptId MUST be its own route — no wildcard — so both slug */}
@@ -170,7 +170,7 @@ export function AppRouter() {
           <Route
             path="/analytics"
             element={
-              <ProtectedRoute roles={['dept_head', 'admin']}>
+              <ProtectedRoute roles={['faculty', 'dept_head', 'admin']}>
                 <DepartmentRankingPage />
               </ProtectedRoute>
             }
@@ -178,7 +178,7 @@ export function AppRouter() {
           <Route
             path="/analytics/:deptId"
             element={
-              <ProtectedRoute roles={['dept_head', 'admin']}>
+              <ProtectedRoute roles={['faculty', 'dept_head', 'admin']}>
                 <BreakdownPage />
               </ProtectedRoute>
             }

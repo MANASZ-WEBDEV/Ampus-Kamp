@@ -7,6 +7,10 @@ import type { UserGender } from '@/features/auth/api/auth.api';
 import * as credentialsApi from '@/features/credentials/api/credentials.api';
 import { credentialKeys } from '@/features/credentials/hooks/useCredentials';
 import type { Credential, CredTier } from '@/features/credentials/types';
+import { getMyEvents } from '@/features/events/api/events.api';
+import { EVENTS_QUERY_KEY } from '@/features/events/hooks/useEvents';
+import { EventTypeBadge } from '@/features/events/components/EventStatusBadge';
+import type { EventCard, EventFeedPage, EventStatus } from '@/features/events/types';
 import { AppBar } from '@/components/layout/AppBar';
 import { BottomNav } from '@/components/layout/BottomNav';
 
@@ -72,6 +76,20 @@ export default function ProfilePage() {
     queryFn: credentialsApi.getMyCredentials,
     enabled: !isFaculty,
     staleTime: 15_000,
+  });
+
+  const { data: myEventsPage, isLoading: myEventsLoading } = useQuery<EventFeedPage>({
+    queryKey: [EVENTS_QUERY_KEY, 'my', 'profile-snippet'],
+    queryFn: () => getMyEvents(),
+    enabled: isFaculty,
+    staleTime: 30_000,
+  });
+
+  const { data: pendingQueue = [] } = useQuery<Credential[]>({
+    queryKey: credentialKeys.pending(),
+    queryFn: credentialsApi.getPendingCredentials,
+    enabled: isFaculty,
+    staleTime: 30_000,
   });
 
   const [editState, setEditState] = useState({
@@ -351,6 +369,174 @@ export default function ProfilePage() {
             )}
           </div>
         </div>
+
+        {/* ═══════════════════════════════════════════════════════════════
+            FACULTY PORTAL  (KPIs + Post Event + My Events snippet)
+        ═══════════════════════════════════════════════════════════════ */}
+        {isFaculty && (() => {
+          const myEvents: EventCard[] = myEventsPage?.items ?? [];
+          const liveCount = myEvents.filter(e => e.status === 'published').length;
+          const recentEvents = myEvents.slice(0, 4);
+
+          const statusBadge: Record<EventStatus, { label: string; cls: string }> = {
+            draft:               { label: 'Draft',       cls: 'bg-surface-container-high text-on-surface-variant' },
+            published:           { label: 'Live',        cls: 'bg-primary-fixed text-on-primary-fixed-variant' },
+            registration_closed: { label: 'Reg. Closed', cls: 'bg-secondary-container text-on-secondary-container' },
+            concluded:           { label: 'Concluded',   cls: 'bg-surface-container-high text-on-surface-variant' },
+            archived:            { label: 'Archived',    cls: 'bg-surface-container text-on-surface-variant' },
+          };
+
+          return (
+            <div className="mt-4 flex flex-col gap-5">
+              {/* Faculty KPI Strip */}
+              <div className="grid grid-cols-3 gap-3">
+                <div className="bg-surface-container-lowest rounded-xl p-4 shadow-sm flex items-center gap-3">
+                  <span className="material-symbols-outlined text-[28px] text-primary">event_note</span>
+                  <div>
+                    <div className="text-2xl font-bold text-on-surface leading-none">{myEvents.length}</div>
+                    <div className="text-xs text-on-surface-variant mt-0.5">posted events</div>
+                  </div>
+                </div>
+                <div className="bg-surface-container-lowest rounded-xl p-4 shadow-sm flex items-center gap-3">
+                  <span className="material-symbols-outlined text-[28px] text-emerald-600">public</span>
+                  <div>
+                    <div className="text-2xl font-bold text-on-surface leading-none">{liveCount}</div>
+                    <div className="text-xs text-on-surface-variant mt-0.5">live events</div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => navigate('/credentials/verify')}
+                  className="bg-surface-container-lowest rounded-xl p-4 shadow-sm flex items-center gap-3 text-left hover:bg-surface-container-low transition-colors"
+                >
+                  <span className="material-symbols-outlined text-[28px] text-amber-500">verified_user</span>
+                  <div>
+                    <div className="text-2xl font-bold text-on-surface leading-none">{pendingQueue.length}</div>
+                    <div className="text-xs text-on-surface-variant mt-0.5">pending reviews</div>
+                  </div>
+                </button>
+              </div>
+
+              {/* Post New Event Card */}
+              <div className="bg-surface-container-lowest rounded-2xl p-5 shadow-sm border border-outline-variant/20 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                  <h2 className="text-lg font-bold text-on-surface">Post a New Event</h2>
+                  <p className="text-sm text-on-surface-variant mt-0.5">
+                    Paste a circular for instant AI extraction or fill in event details manually.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => navigate('/events/paste')}
+                    className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-on-primary text-sm font-semibold shadow-sm hover:opacity-90 transition-all active:scale-[0.98]"
+                  >
+                    <span className="material-symbols-outlined text-[18px]">auto_awesome</span>
+                    Post with AI
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/events/new')}
+                    className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-surface-container text-on-surface text-sm font-semibold hover:bg-surface-container-high transition-all active:scale-[0.98]"
+                  >
+                    <span className="material-symbols-outlined text-[18px]">edit_document</span>
+                    Manual Form
+                  </button>
+                </div>
+              </div>
+
+              {/* My Events Snippet */}
+              <div className="flex flex-col gap-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="text-xl font-bold text-on-surface">My Posted Events</h2>
+                    <p className="text-sm text-on-surface-variant mt-0.5">
+                      Your recent campus events and drafts.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/events/my')}
+                    className="text-sm font-semibold text-primary hover:underline flex items-center gap-1"
+                  >
+                    View all
+                    <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                  </button>
+                </div>
+
+                {myEventsLoading ? (
+                  <div className="flex flex-col gap-3 animate-pulse">
+                    {[1, 2].map(i => (
+                      <div key={i} className="h-24 rounded-2xl bg-surface-container" />
+                    ))}
+                  </div>
+                ) : recentEvents.length === 0 ? (
+                  <div className="bg-surface-container-lowest rounded-2xl p-8 text-center shadow-sm border border-outline-variant/20">
+                    <span className="material-symbols-outlined text-[40px] text-outline/50">event_busy</span>
+                    <p className="text-sm font-semibold text-on-surface mt-2">No events posted yet</p>
+                    <p className="text-xs text-on-surface-variant mt-1">
+                      Use &ldquo;Post with AI&rdquo; above to publish your first hackathon, workshop, or seminar.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {recentEvents.map(ev => {
+                      const sb = statusBadge[ev.status];
+                      return (
+                        <div
+                          key={ev.id}
+                          className="bg-surface-container-lowest rounded-2xl p-4 shadow-sm border border-outline-variant/20 flex flex-col justify-between gap-3"
+                        >
+                          <div>
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <EventTypeBadge type={ev.type} />
+                              <span className={`font-label-sm text-xs font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${sb.cls}`}>
+                                {sb.label}
+                              </span>
+                            </div>
+                            <h3 className="text-base font-bold text-on-surface mt-2 line-clamp-1">
+                              {ev.title}
+                            </h3>
+                            <p className="text-xs text-on-surface-variant mt-1">
+                              {ev.deadline ? `Deadline: ${formatDate(ev.deadline)}` : 'No deadline set'}
+                              {ev.status === 'published' && ` · ${ev.counters.students} registered`}
+                            </p>
+                          </div>
+
+                          <div className="flex items-center gap-2 pt-2 border-t border-surface-container">
+                            <button
+                              type="button"
+                              onClick={() => navigate(`/events/${ev.id}`)}
+                              className="h-8 px-3 rounded-lg bg-surface-container text-on-surface text-xs font-semibold hover:bg-surface-container-high transition-colors"
+                            >
+                              View
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => navigate(`/events/${ev.id}/edit`)}
+                              className="h-8 px-3 rounded-lg bg-surface-container text-on-surface text-xs font-semibold hover:bg-surface-container-high transition-colors"
+                            >
+                              Edit
+                            </button>
+                            {ev.status === 'published' && (
+                              <button
+                                type="button"
+                                onClick={() => navigate(`/events/${ev.id}/roster`)}
+                                className="h-8 px-3 rounded-lg bg-primary/10 text-primary text-xs font-semibold hover:bg-primary/20 transition-colors ml-auto"
+                              >
+                                Roster
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })()}
 
         {/* ═══════════════════════════════════════════════════════════════
             KPI STRIP  (students only)

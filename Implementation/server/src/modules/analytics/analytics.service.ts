@@ -223,10 +223,10 @@ export async function getDeptBreakdown(
 ): Promise<DeptBreakdown> {
   // RBAC — enforced in service (middleware can check role; only service knows deptId ownership)
   if (
-    requestingUser.role === 'dept_head' &&
+    (requestingUser.role === 'dept_head' || requestingUser.role === 'faculty') &&
     requestingUser.department?.toString() !== deptId
   ) {
-    throw new ForbiddenError('Department heads can only view their own department breakdown.');
+    throw new ForbiddenError('You can only view your own department breakdown.');
   }
 
   const cacheKey = breakdownCacheKey(deptId, year);
