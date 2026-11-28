@@ -47,6 +47,7 @@ export function buildEmailPayload(
       return {
         to:       userEmail,
         name:     userName,
+        category: 'New Event',
         subject:  `New Event: ${payload.eventTitle}`,
         heading:  `New event published: ${payload.eventTitle}`,
         body:     'A new event has been posted for your campus. Register before the deadline.',
@@ -59,6 +60,7 @@ export function buildEmailPayload(
       return {
         to:       userEmail,
         name:     userName,
+        category: 'Deadline Alert',
         subject:  `Deadline in ${hours}h: ${payload.eventTitle}`,
         heading:  `Deadline approaching: ${payload.eventTitle}`,
         body:     `Registration closes in ${hours} hours. Make sure you've submitted your entry.`,
@@ -73,6 +75,7 @@ export function buildEmailPayload(
       return {
         to:       userEmail,
         name:     userName,
+        category: 'Certificate Update',
         subject:  isVerified ? `Certificate Verified ✓` : `Certificate Needs Attention`,
         heading:  isVerified
           ? `${course} has been verified`
@@ -89,6 +92,7 @@ export function buildEmailPayload(
       return {
         to:       userEmail,
         name:     userName,
+        category: 'Team Invitation',
         subject:  `${payload.leaderName} invited you to team "${payload.teamName}"`,
         heading:  `You've been invited to join a team!`,
         body:     `${payload.leaderName} added you to team "${payload.teamName}" for ${payload.eventTitle}. Visit the event page to accept or decline before the deadline.`,
@@ -100,6 +104,7 @@ export function buildEmailPayload(
       return {
         to:       userEmail,
         name:     userName,
+        category: 'Team Update',
         subject:  `${payload.memberName} joined team "${payload.teamName}"`,
         heading:  `New team member confirmed!`,
         body:     `${payload.memberName} accepted their invite and joined team "${payload.teamName}" for ${payload.eventTitle}.`,
@@ -111,6 +116,7 @@ export function buildEmailPayload(
       return {
         to:       userEmail,
         name:     userName,
+        category: 'Team Request',
         subject:  `New team request from ${payload.fromName}`,
         heading:  `${payload.fromName} sent you a team link request`,
         body:     `${payload.fromName} wants to connect with you for an upcoming event. Review and respond in your Team Inbox.`,
@@ -123,6 +129,7 @@ export function buildEmailPayload(
       return {
         to:       userEmail,
         name:     userName,
+        category: 'Team Update',
         subject:  accepted ? 'Team request accepted ✓' : 'Team request declined',
         heading:  accepted ? 'Your team request was accepted!' : 'Your team request was declined',
         body:     accepted
@@ -137,6 +144,7 @@ export function buildEmailPayload(
       return {
         to:       userEmail,
         name:     userName,
+        category: 'Expiring Request',
         subject:  'Pending team request expires tomorrow',
         heading:  'Action needed: Team request expiring soon',
         body:     'You have a pending team link request that expires tomorrow. Open your Team Inbox to accept or decline before it expires.',

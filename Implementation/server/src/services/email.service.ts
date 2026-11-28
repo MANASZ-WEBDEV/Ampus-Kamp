@@ -25,39 +25,118 @@ const transporter = createTransporter();
 
 // ── HTML builder ─────────────────────────────────────────────────────────────
 
-/** Shared HTML wrapper — campus green header, Manrope body, optional CTA button */
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/** Shared HTML wrapper — table-based card with campus-green header, greeting, CTA & fallback link */
 function buildHtml(opts: {
+  name?:     string;
+  category?: string;
   heading:   string;
-  body:      string;
+  bodyHtml:  string;
   ctaUrl?:   string;
   ctaLabel?: string;
+  footerNote?: string;
 }): string {
-  const cta = opts.ctaUrl
-    ? `<a href="${opts.ctaUrl}"
-         style="display:inline-block;margin-top:20px;padding:12px 24px;
-                background:#004541;color:#ffffff;border-radius:8px;
-                font-family:Outfit,sans-serif;font-weight:600;
-                text-decoration:none;font-size:14px;">
-         ${opts.ctaLabel ?? 'Open App'}
-       </a>`
+  const safeName     = opts.name ? escapeHtml(opts.name) : '';
+  const safeCategory = opts.category ? escapeHtml(opts.category) : '';
+  const safeHeading  = escapeHtml(opts.heading);
+  const portalUrl    = 'https://www.ampus.whymanas.tech';
+
+  const categoryBadge = safeCategory
+    ? `<td align="right" style="vertical-align:middle;">
+         <span style="display:inline-block;background:#0f5e59;color:#ecfdf5;border:1px solid #147a73;
+                      padding:4px 10px;border-radius:999px;font-size:11px;font-weight:600;
+                      letter-spacing:0.05em;text-transform:uppercase;white-space:nowrap;">
+           ${safeCategory}
+         </span>
+       </td>`
     : '';
 
+  const greeting = safeName
+    ? `<p style="margin:0 0 8px;font-size:14px;line-height:1.5;color:#475569;">Hi ${safeName},</p>`
+    : '';
+
+  const cta = opts.ctaUrl
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0 0;">
+         <tr>
+           <td style="border-radius:8px;background:#004541;">
+             <a href="${escapeHtml(opts.ctaUrl)}"
+                style="display:inline-block;padding:12px 24px;color:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+                       font-weight:600;font-size:14px;text-decoration:none;border-radius:8px;">
+               ${escapeHtml(opts.ctaLabel ?? 'Open App')} &rarr;
+             </a>
+           </td>
+         </tr>
+       </table>`
+    : '';
+
+  const footerText =
+    opts.footerNote ??
+    'You received this notification because you have an active account on Campus Innovation Platform.';
+
   return `
-<div style="font-family:Manrope,sans-serif;max-width:480px;margin:0 auto;padding:24px;background:#faf8ff;border-radius:12px;">
-  <div style="margin-bottom:24px;">
-    <span style="display:inline-block;background:#004541;color:#ffffff;
-                 padding:4px 12px;border-radius:999px;font-size:12px;
-                 letter-spacing:0.04em;text-transform:uppercase;">
-      Campus Innovation Platform
-    </span>
-  </div>
-  <h2 style="font-family:Outfit,sans-serif;color:#131b2e;margin:0 0 8px;">${opts.heading}</h2>
-  <p style="color:#3f4947;margin:0 0 16px;">${opts.body}</p>
-  ${cta}
-  <p style="color:#6f7977;font-size:12px;margin:24px 0 0;">
-    You received this because you have an active account on Campus Innovation Platform.
-  </p>
-</div>`.trim();
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head>
+<body style="margin:0;padding:0;background:#f4f6f8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4f6f8;padding:32px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+               style="max-width:560px;background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;">
+          <!-- Header -->
+          <tr>
+            <td style="background:#004541;padding:20px 28px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td style="vertical-align:middle;">
+                    <div style="font-size:15px;font-weight:700;color:#ffffff;letter-spacing:0.01em;">
+                      Campus Innovation Platform
+                    </div>
+                    <div style="font-size:11px;color:#a7f3d0;letter-spacing:0.06em;text-transform:uppercase;margin-top:2px;">
+                      Engineering Incubator Hub
+                    </div>
+                  </td>
+                  ${categoryBadge}
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <!-- Body -->
+          <tr>
+            <td style="padding:28px 28px 26px;">
+              ${greeting}
+              <h1 style="margin:0 0 14px;font-size:20px;line-height:1.35;font-weight:700;color:#0f172a;">
+                ${safeHeading}
+              </h1>
+              <div style="margin:0;font-size:15px;line-height:1.65;color:#334155;">
+                ${opts.bodyHtml}
+              </div>
+              ${cta}
+            </td>
+          </tr>
+          <!-- Footer -->
+          <tr>
+            <td style="background:#f8fafc;border-top:1px solid #e2e8f0;padding:16px 28px;">
+              <p style="margin:0;font-size:12px;line-height:1.5;color:#64748b;">
+                ${escapeHtml(footerText)}
+                <a href="${escapeHtml(portalUrl)}" style="color:#0f766e;text-decoration:none;font-weight:600;margin-left:4px;">Open Portal</a>
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`.trim();
 }
 
 // ── OTP emails (F-1) ─────────────────────────────────────────────────────────
@@ -90,25 +169,28 @@ Do not share this code with anyone.
 — Campus Innovation Platform
 `.trim();
 
-  const html = `
-<div style="font-family:Manrope,sans-serif;max-width:480px;margin:0 auto;padding:24px;background:#faf8ff;border-radius:12px;">
-  <div style="margin-bottom:24px;">
-    <span style="display:inline-block;background:#004541;color:#ffffff;padding:4px 12px;border-radius:999px;font-size:12px;letter-spacing:0.04em;text-transform:uppercase;">
-      Campus Innovation Platform
-    </span>
-  </div>
-  <h2 style="font-family:Outfit,sans-serif;color:#131b2e;margin:0 0 8px;">
-    ${purpose === 'email_verification' ? 'Verify your email' : 'Reset your password'}
-  </h2>
-  <p style="color:#3f4947;margin:0 0 24px;">Hi ${name}, use the code below to complete your request.</p>
-  <div style="background:#115e59;color:#ffffff;text-align:center;padding:20px;border-radius:8px;letter-spacing:0.2em;font-size:32px;font-family:'JetBrains Mono',monospace;font-weight:600;">
-    ${code}
-  </div>
-  <p style="color:#6f7977;font-size:12px;margin:16px 0 0;">
-    Valid for <strong>10 minutes</strong>. Do not share this code.
-  </p>
-</div>
-`.trim();
+  const heading =
+    purpose === 'email_verification' ? 'Verify your email' : 'Reset your password';
+  const category =
+    purpose === 'email_verification' ? 'Verification' : 'Security';
+
+  const bodyHtml = `
+    <p style="margin:0 0 20px;">Use the verification code below to complete your request.</p>
+    <div style="background:#0f5e59;color:#ffffff;text-align:center;padding:18px 20px;border-radius:10px;
+                letter-spacing:0.22em;font-size:30px;font-family:'JetBrains Mono',Consolas,monospace;font-weight:700;">
+      ${escapeHtml(code)}
+    </div>
+    <p style="margin:18px 0 0;font-size:13px;color:#64748b;">
+      This code is valid for <strong>10 minutes</strong>. Do not share it with anyone.
+    </p>`;
+
+  const html = buildHtml({
+    name,
+    category,
+    heading,
+    bodyHtml,
+    footerNote: 'If you did not request this code, you can safely ignore this email.',
+  });
 
   if (!transporter) {
     console.info(`\n📧  OTP EMAIL (dev mode — no SMTP configured)
@@ -132,6 +214,7 @@ Do not share this code with anyone.
 export interface NotificationEmailPayload {
   to:        string;
   name:      string;
+  category?: string;
   subject:   string;
   heading:   string;
   body:      string;
@@ -142,19 +225,22 @@ export interface NotificationEmailPayload {
 /**
  * sendNotificationEmail — transactional notification email (F-9).
  *
- * Conservative use: only called for high-value types where the student needs
- * to act (event_new, deadline-48h, credential_update). In-app notifications
- * are always written regardless of whether this function is called.
- *
  * Uses the same transporter and dev-fallback pattern as sendOtpEmail.
  */
 export async function sendNotificationEmail(
   payload: NotificationEmailPayload,
 ): Promise<void> {
-  const { to, name, subject, heading, body, ctaUrl, ctaLabel } = payload;
+  const { to, name, category, subject, heading, body, ctaUrl, ctaLabel } = payload;
 
   const text = `Hi ${name},\n\n${heading}\n\n${body}${ctaUrl ? `\n\n${ctaLabel ?? 'Open App'}: ${ctaUrl}` : ''}\n\n— Campus Innovation Platform`;
-  const html = buildHtml({ heading, body: body.replace(/\n/g, '<br>'), ctaUrl, ctaLabel });
+  const html = buildHtml({
+    name,
+    category,
+    heading,
+    bodyHtml: escapeHtml(body).replace(/\n/g, '<br>'),
+    ctaUrl,
+    ctaLabel,
+  });
 
   if (!transporter) {
     console.info(`\n📧  NOTIFICATION EMAIL (dev mode — no SMTP configured)
