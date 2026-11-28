@@ -4,7 +4,7 @@ import { useEvent } from '../hooks/useEvent';
 import { useUpdateEvent } from '../hooks/useUpdateEvent';
 import { usePublishEvent } from '../hooks/usePublishEvent';
 import { useCloseEvent } from '../hooks/useCloseEvent';
-import type { UpdateEventInput, RegistrationMode } from '../types';
+import type { UpdateEventInput, RegistrationMode, Coordinator } from '../types';
 import { AppBar } from '@/components/layout/AppBar';
 import { EventTypeBadge } from '../components/EventStatusBadge';
 
@@ -25,6 +25,7 @@ export default function FacultyEditEventPage() {
   const { mutateAsync: closeEvent,   isPending: isClosing }   = useCloseEvent(id!);
 
   const [form, setForm]   = useState<UpdateEventInput>({});
+  const [coordinators, setCoordinators] = useState<Coordinator[]>([{ name: '', phone: '' }]);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
@@ -40,10 +41,17 @@ export default function FacultyEditEventPage() {
       eligibility:      event.eligibility,
       teamSize:         event.teamSize,
       fee:              event.fee,
+      prizePool:        event.prizePool,
       link:             event.link,
       summary:          event.summary,
+      requiresFemale:   event.requiresFemale ?? false,
       registrationMode: event.registrationMode,
     });
+    setCoordinators(
+      event.coordinators && event.coordinators.length > 0
+        ? event.coordinators
+        : [{ name: '', phone: '' }],
+    );
   }, [event]);
 
   function set<K extends keyof UpdateEventInput>(key: K, value: UpdateEventInput[K]) {
@@ -80,11 +88,39 @@ export default function FacultyEditEventPage() {
     });
   }
 
+  function updateCoordinator(index: number, field: keyof Coordinator, value: string) {
+    setCoordinators(prev => {
+      const current = prev[index] ?? { name: '', phone: '' };
+      const next = [...prev];
+      next[index] = { ...current, [field]: value };
+      return next;
+    });
+  }
+
+  function addCoordinator() {
+    setCoordinators(prev => [...prev, { name: '', phone: '' }]);
+  }
+
+  function removeCoordinator(index: number) {
+    setCoordinators(prev => prev.filter((_, i) => i !== index));
+  }
+
   async function handleSave(e: FormEvent) {
     e.preventDefault();
     setError(''); setSuccess('');
     try {
-      await updateEvent(form);
+      const validCoordinators = coordinators
+        .filter(c => c.name.trim().length > 0)
+        .map(c => ({ name: c.name.trim(), phone: c.phone?.trim() || undefined }));
+
+      await updateEvent({
+        ...form,
+        organizer:    form.organizer?.trim() || undefined,
+        fee:          form.fee?.trim() || undefined,
+        prizePool:    form.prizePool?.trim() || undefined,
+        summary:      form.summary?.trim() ? form.summary.trim().slice(0, 200) : undefined,
+        coordinators: validCoordinators,
+      });
       setSuccess('Changes saved successfully.');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to save changes.');
@@ -322,17 +358,97 @@ export default function FacultyEditEventPage() {
             </div>
           </div>
 
-          {/* Fee */}
+          {/* Team size */}
           <div>
-            <label htmlFor="edit-fee" className="font-label-lg text-sm text-on-surface mb-1.5 block">Entry Fee</label>
-            <input
-              id="edit-fee"
-              value={form.fee ?? ''}
-              onChange={e => set('fee', e.target.value)}
+            <label className="font-label-lg text-sm text-on-surface mb-1.5 block">Team Size</label>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="edit-teamMin" className="font-label-sm text-xs text-on-surface-variant mb-1 block">Min Members</label>
+                <input
+                  id="edit-teamMin"
+                  type="number"
+                  min={1}
+                  max={form.teamSize?.max ?? 20}
+                  disabled={isClosed}
+                  value={form.teamSize?.min ?? 1}
+                  onChange={e => set('teamSize', { min: +e.target.value, max: form.teamSize?.max ?? 4 })}
+                  className="w-full px-4 py-3 bg-surface-container-low text-on-surface font-body-md text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all shadow-sm disabled:opacity-60"
+                />
+              </div>
+              <div>
+                <label htmlFor="edit-teamMax" className="font-label-sm text-xs text-on-surface-variant mb-1 block">Max Members</label>
+                <input
+                  id="edit-teamMax"
+                  type="number"
+                  min={form.teamSize?.min ?? 1}
+                  max={20}
+                  disabled={isClosed}
+                  value={form.teamSize?.max ?? 4}
+                  onChange={e => set('teamSize', { min: form.teamSize?.min ?? 1, max: +e.target.value })}
+                  className="w-full px-4 py-3 bg-surface-container-low text-on-surface font-body-md text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all shadow-sm disabled:opacity-60"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Female member mandatory toggle */}
+          <div className="flex items-center justify-between p-3.5 rounded-xl bg-surface-container-low border border-outline-variant/20 shadow-sm">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-lg bg-secondary/15 text-secondary flex items-center justify-center">
+                <span className="material-symbols-outlined text-[18px]">female</span>
+              </div>
+              <div>
+                <div className="font-label-md text-xs font-bold text-on-surface">
+                  At least 1 Female Member Mandatory
+                </div>
+                <div className="font-body-sm text-xs text-on-surface-variant">
+                  Enforce gender diversity in registered teams (e.g. SIH hackathon criterion)
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              id="edit-requiresFemale"
+              role="switch"
               disabled={isClosed}
-              placeholder="Leave blank if free"
-              className="w-full px-4 py-3 bg-surface-container-low text-on-surface font-body-md text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all shadow-sm disabled:opacity-60"
-            />
+              aria-checked={form.requiresFemale ?? false}
+              onClick={() => !isClosed && set('requiresFemale', !(form.requiresFemale ?? false))}
+              className={`relative inline-flex h-7 w-12 flex-shrink-0 cursor-pointer rounded-full transition-colors duration-200 disabled:opacity-50 ${
+                form.requiresFemale ? 'bg-primary' : 'bg-surface-container-high'
+              }`}
+            >
+              <span
+                className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200 mt-1 ${
+                  form.requiresFemale ? 'translate-x-6' : 'translate-x-1'
+                }`}
+              />
+            </button>
+          </div>
+
+          {/* Fee & Prize Pool */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="edit-fee" className="font-label-lg text-sm text-on-surface mb-1.5 block">Entry Fee</label>
+              <input
+                id="edit-fee"
+                value={form.fee ?? ''}
+                onChange={e => set('fee', e.target.value)}
+                disabled={isClosed}
+                placeholder="e.g. ₹200, Free, or 0"
+                className="w-full px-4 py-3 bg-surface-container-low text-on-surface font-body-md text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all shadow-sm disabled:opacity-60"
+              />
+            </div>
+            <div>
+              <label htmlFor="edit-prizePool" className="font-label-lg text-sm text-on-surface mb-1.5 block">Prize Pool</label>
+              <input
+                id="edit-prizePool"
+                value={form.prizePool ?? ''}
+                onChange={e => set('prizePool', e.target.value)}
+                disabled={isClosed}
+                placeholder="e.g. ₹1,50,000"
+                className="w-full px-4 py-3 bg-surface-container-low text-on-surface font-body-md text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all shadow-sm disabled:opacity-60"
+              />
+            </div>
           </div>
 
           {/* Registration mode */}
@@ -375,6 +491,54 @@ export default function FacultyEditEventPage() {
               />
             </div>
           )}
+
+          {/* Coordinators / Points of Contact */}
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center justify-between">
+              <label className="font-label-lg text-sm text-on-surface">Coordinators / Points of Contact</label>
+              {!isClosed && (
+                <button
+                  type="button"
+                  onClick={addCoordinator}
+                  className="text-xs font-label-md text-primary hover:underline flex items-center gap-1 font-semibold"
+                >
+                  <span className="material-symbols-outlined text-[16px]">add_circle</span>
+                  Add Coordinator
+                </button>
+              )}
+            </div>
+            <div className="flex flex-col gap-2.5">
+              {coordinators.map((c, i) => (
+                <div key={i} className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    placeholder="Coordinator Name"
+                    disabled={isClosed}
+                    value={c.name}
+                    onChange={e => updateCoordinator(i, 'name', e.target.value)}
+                    className="flex-1 px-4 py-2.5 bg-surface-container-low text-on-surface font-body-md text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all shadow-sm disabled:opacity-60"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Phone / WhatsApp"
+                    disabled={isClosed}
+                    value={c.phone ?? ''}
+                    onChange={e => updateCoordinator(i, 'phone', e.target.value)}
+                    className="w-40 px-4 py-2.5 bg-surface-container-low text-on-surface font-body-md text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all shadow-sm disabled:opacity-60"
+                  />
+                  {!isClosed && coordinators.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => removeCoordinator(i)}
+                      className="w-9 h-9 rounded-xl flex items-center justify-center text-outline hover:text-error hover:bg-error-container/20 transition-all shrink-0"
+                    >
+                      <span className="material-symbols-outlined text-[18px]">delete</span>
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
 
           {/* Save button */}
           {!isClosed && (

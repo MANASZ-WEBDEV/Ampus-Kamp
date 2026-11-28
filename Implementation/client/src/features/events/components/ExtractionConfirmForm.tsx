@@ -10,9 +10,12 @@
 
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { useCreateEvent } from '../hooks/useCreateEvent';
+import { EVENTS_QUERY_KEY } from '../hooks/useEvents';
+import { publishEvent } from '../api/events.api';
 import { UncertainBadge } from './UncertainBadge';
-import type { ExtractionResult, ExtractedFields, EventType, Coordinator } from '../types';
+import type { ExtractionResult, ExtractedFields, EventType, Coordinator, RegistrationMode } from '../types';
 import type { CreateEventInput } from '../types';
 
 // ── Constants (mirrors FacultyPostEventPage) ──────────────────────────────────
@@ -89,7 +92,7 @@ function extractionToForm(extracted: ExtractedFields): CreateEventInput {
       : '',
     requiresFemale:   extracted.requiresFemale ?? false,
     coordinators:     extracted.coordinators ?? [],
-    registrationMode: 'in_app',
+    registrationMode: extracted.link ? 'external' : 'in_app',
   };
 }
 
@@ -105,7 +108,10 @@ interface ExtractionConfirmFormProps {
 
 export function ExtractionConfirmForm({ rawMessage, result, onBack }: ExtractionConfirmFormProps) {
   const navigate = useNavigate();
+  const qc = useQueryClient();
   const { mutateAsync: createEvent, isPending } = useCreateEvent();
+  const [isPublishing, setIsPublishing] = useState(false);
+  const [submitMode, setSubmitMode] = useState<'draft' | 'publish'>('publish');
 
   const [form, setForm] = useState<CreateEventInput>(() =>
     extractionToForm(result.extracted),
@@ -230,10 +236,17 @@ export function ExtractionConfirmForm({ rawMessage, result, onBack }: Extraction
         },
       };
 
-      await createEvent(payload);
+      const created = await createEvent(payload);
+      if (submitMode === 'publish') {
+        setIsPublishing(true);
+        await publishEvent(created.id);
+        void qc.invalidateQueries({ queryKey: [EVENTS_QUERY_KEY] });
+      }
       navigate('/events/my');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to save draft. Please try again.');
+      setError(err instanceof Error ? err.message : 'Failed to save event. Please try again.');
+    } finally {
+      setIsPublishing(false);
     }
   }
 
@@ -566,6 +579,32 @@ export function ExtractionConfirmForm({ rawMessage, result, onBack }: Extraction
         </div>
       </div>
 
+      {/* ── Registration Mode ────────────────────────────────────────────── */}
+      <div>
+        <label className="font-label-lg text-sm text-on-surface mb-1.5 block">Registration Mode</label>
+        <div className="grid grid-cols-2 gap-3">
+          {(['in_app', 'external'] as RegistrationMode[]).map(mode => (
+            <button
+              key={mode}
+              type="button"
+              onClick={() => set('registrationMode', mode)}
+              className={`flex items-center gap-2 p-3 rounded-xl border-2 transition-all ${
+                form.registrationMode === mode
+                  ? 'border-primary bg-primary/10'
+                  : 'border-outline-variant/30 bg-surface-container-lowest'
+              }`}
+            >
+              <span className="material-symbols-outlined text-[20px] text-primary">
+                {mode === 'in_app' ? 'app_registration' : 'open_in_new'}
+              </span>
+              <span className="font-label-lg text-xs text-on-surface font-bold">
+                {mode === 'in_app' ? 'In-App' : 'External'}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* ── Link ─────────────────────────────────────────────────────────── */}
       <div>
         <FieldLabel htmlFor="ec-link" label="Registration / Info URL" field="link" />
@@ -647,11 +686,12 @@ export function ExtractionConfirmForm({ rawMessage, result, onBack }: Extraction
       </div>
 
       {/* ── Action buttons ────────────────────────────────────────────────── */}
-      <div className="flex gap-3 pt-1 pb-4">
+      <div className="flex flex-wrap sm:flex-nowrap gap-3 pt-1 pb-4">
         <button
           type="button"
           onClick={onBack}
-          className="h-12 px-5 rounded-xl bg-surface-container-low text-on-surface font-label-lg text-sm font-semibold hover:bg-surface-container transition-all active:scale-95 flex items-center gap-2"
+          disabled={isPending || isPublishing}
+          className="h-12 px-4 rounded-xl bg-surface-container-low text-on-surface font-label-lg text-sm font-semibold hover:bg-surface-container transition-all active:scale-95 flex items-center gap-2 disabled:opacity-60"
         >
           <span className="material-symbols-outlined text-[18px]">arrow_back</span>
           Re-paste
@@ -659,19 +699,40 @@ export function ExtractionConfirmForm({ rawMessage, result, onBack }: Extraction
 
         <button
           type="submit"
-          id="extraction-confirm-submit"
-          disabled={isPending || !form.title || !form.deadline}
-          className="flex-1 h-12 rounded-xl bg-primary text-on-primary font-label-lg text-sm font-bold shadow-md hover:opacity-90 active:scale-[0.99] transition-all flex items-center justify-center gap-2 disabled:opacity-60"
+          id="extraction-save-draft"
+          onClick={() => setSubmitMode('draft')}
+          disabled={isPending || isPublishing || !form.title || !form.deadline}
+          className="h-12 px-5 rounded-xl bg-surface-container text-on-surface border border-outline-variant/30 font-label-lg text-sm font-semibold hover:bg-surface-container-high active:scale-[0.99] transition-all flex items-center justify-center gap-2 disabled:opacity-60"
         >
-          {isPending ? (
+          {isPending && submitMode === 'draft' ? (
             <>
-              <span className="material-symbols-outlined animate-spin text-[20px]">progress_activity</span>
-              Saving Draft…
+              <span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span>
+              Saving…
             </>
           ) : (
             <>
-              <span className="material-symbols-outlined text-[20px]">save</span>
-              Confirm & Save Draft
+              <span className="material-symbols-outlined text-[18px]">save</span>
+              Save Draft
+            </>
+          )}
+        </button>
+
+        <button
+          type="submit"
+          id="extraction-confirm-submit"
+          onClick={() => setSubmitMode('publish')}
+          disabled={isPending || isPublishing || !form.title || !form.deadline}
+          className="flex-1 h-12 rounded-xl bg-primary text-on-primary font-label-lg text-sm font-bold shadow-md hover:opacity-90 active:scale-[0.99] transition-all flex items-center justify-center gap-2 disabled:opacity-60"
+        >
+          {(isPending && submitMode === 'publish') || isPublishing ? (
+            <>
+              <span className="material-symbols-outlined animate-spin text-[20px]">progress_activity</span>
+              Publishing…
+            </>
+          ) : (
+            <>
+              <span className="material-symbols-outlined text-[20px]">publish</span>
+              Confirm & Publish
             </>
           )}
         </button>
