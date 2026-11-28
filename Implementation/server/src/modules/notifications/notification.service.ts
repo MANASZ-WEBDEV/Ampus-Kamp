@@ -3,11 +3,19 @@ import { User }                               from '@/models/user.model';
 import { sendNotificationEmail }             from '@/services/email.service';
 import type { NotificationEmailPayload }     from '@/services/email.service';
 import { invalidateHomeCache }               from '@/modules/home/home.service';
+import { env }                               from '@/config/env';
 import mongoose                              from 'mongoose';
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+function clientUrl(path: string): string {
+  const base = env.CLIENT_URL.replace(/\/+$/, '');
+  return `${base}${path.startsWith('/') ? path : `/${path}`}`;
+}
 
 // ── Discriminated union — type-safe payload per notification type ──────────────
 
-type NotifPayload =
+export type NotifPayload =
   | { type: 'event_new';         eventId: string; eventTitle: string }
   | { type: 'deadline';          eventId: string; eventTitle: string; hoursLeft: 48 | 4 }
   | { type: 'link_received';     linkId:  string; fromName:   string }
@@ -20,20 +28,16 @@ type NotifPayload =
 // ── Email eligibility ─────────────────────────────────────────────────────────
 
 /**
- * Conservative email strategy — only send email for high-value, actionable types.
- * Link-related and expiry notifications are in-app only to avoid spam.
+ * Send email for all notification types so students receive every
+ * notification both in-app and in their college email inbox by default.
  */
-function shouldEmail(payload: NotifPayload): boolean {
-  if (payload.type === 'event_new')          return true;
-  if (payload.type === 'credential_update')  return true;
-  if (payload.type === 'team_invite')        return true;
-  if (payload.type === 'deadline')           return payload.hoursLeft === 48;
-  return false;
+function shouldEmail(_payload: NotifPayload): boolean {
+  return true;
 }
 
 // ── Email payload builder ─────────────────────────────────────────────────────
 
-function buildEmailPayload(
+export function buildEmailPayload(
   userName: string,
   userEmail: string,
   payload: NotifPayload,
@@ -45,21 +49,23 @@ function buildEmailPayload(
         name:     userName,
         subject:  `New Event: ${payload.eventTitle}`,
         heading:  `New event published: ${payload.eventTitle}`,
-        body:     'A new event has been posted for your department. Register before the deadline.',
-        ctaUrl:   `/events/${payload.eventId}`,
+        body:     'A new event has been posted for your campus. Register before the deadline.',
+        ctaUrl:   clientUrl(`/events/${payload.eventId}`),
         ctaLabel: 'View Event',
       };
 
-    case 'deadline':
+    case 'deadline': {
+      const hours = payload.hoursLeft;
       return {
         to:       userEmail,
         name:     userName,
-        subject:  `Deadline in 48h: ${payload.eventTitle}`,
+        subject:  `Deadline in ${hours}h: ${payload.eventTitle}`,
         heading:  `Deadline approaching: ${payload.eventTitle}`,
-        body:     'Registration closes in 48 hours. Make sure you\'ve submitted your entry.',
-        ctaUrl:   `/events/${payload.eventId}`,
+        body:     `Registration closes in ${hours} hours. Make sure you've submitted your entry.`,
+        ctaUrl:   clientUrl(`/events/${payload.eventId}`),
         ctaLabel: 'Register Now',
       };
+    }
 
     case 'credential_update': {
       const isVerified = payload.status === 'verified';
@@ -74,7 +80,7 @@ function buildEmailPayload(
         body: isVerified
           ? 'Your certificate has been successfully verified by a faculty member. It now contributes to your department ranking.'
           : 'A faculty member has reviewed your certificate and requires more information. Please check your badges page.',
-        ctaUrl:   '/badges',
+        ctaUrl:   clientUrl('/badges'),
         ctaLabel: 'View Badges',
       };
     }
@@ -86,13 +92,57 @@ function buildEmailPayload(
         subject:  `${payload.leaderName} invited you to team "${payload.teamName}"`,
         heading:  `You've been invited to join a team!`,
         body:     `${payload.leaderName} added you to team "${payload.teamName}" for ${payload.eventTitle}. Visit the event page to accept or decline before the deadline.`,
-        ctaUrl:   `/events/${payload.eventId}`,
+        ctaUrl:   clientUrl(`/events/${payload.eventId}`),
         ctaLabel: 'View Invitation',
       };
 
-    // These types never send email — this branch is unreachable due to shouldEmail() guard
-    default:
-      throw new Error(`buildEmailPayload called for non-email type: ${(payload as NotifPayload).type}`);
+    case 'team_member_joined':
+      return {
+        to:       userEmail,
+        name:     userName,
+        subject:  `${payload.memberName} joined team "${payload.teamName}"`,
+        heading:  `New team member confirmed!`,
+        body:     `${payload.memberName} accepted their invite and joined team "${payload.teamName}" for ${payload.eventTitle}.`,
+        ctaUrl:   clientUrl(`/events/${payload.eventId}`),
+        ctaLabel: 'View Team',
+      };
+
+    case 'link_received':
+      return {
+        to:       userEmail,
+        name:     userName,
+        subject:  `New team request from ${payload.fromName}`,
+        heading:  `${payload.fromName} sent you a team link request`,
+        body:     `${payload.fromName} wants to connect with you for an upcoming event. Review and respond in your Team Inbox.`,
+        ctaUrl:   clientUrl('/teams/inbox'),
+        ctaLabel: 'Open Team Inbox',
+      };
+
+    case 'link_update': {
+      const accepted = payload.status === 'accepted';
+      return {
+        to:       userEmail,
+        name:     userName,
+        subject:  accepted ? 'Team request accepted ✓' : 'Team request declined',
+        heading:  accepted ? 'Your team request was accepted!' : 'Your team request was declined',
+        body:     accepted
+          ? 'Good news! Your team link request has been accepted. Open your Team Inbox to coordinate next steps.'
+          : 'Your team link request was declined. You can explore other open teams and teammates in Team Finder.',
+        ctaUrl:   clientUrl('/teams/inbox'),
+        ctaLabel: 'View Team Inbox',
+      };
+    }
+
+    case 'link_expiring':
+      return {
+        to:       userEmail,
+        name:     userName,
+        subject:  'Pending team request expires tomorrow',
+        heading:  'Action needed: Team request expiring soon',
+        body:     'You have a pending team link request that expires tomorrow. Open your Team Inbox to accept or decline before it expires.',
+        ctaUrl:   clientUrl('/teams/inbox'),
+        ctaLabel: 'Review Request',
+      };
   }
 }
 

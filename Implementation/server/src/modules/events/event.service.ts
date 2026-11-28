@@ -14,7 +14,9 @@ import type {
   UpdateEventBody,
   ListEventsQuery,
 } from './event.schema';
-import { sendNotification }        from '@/modules/notifications/notification.service';
+import { Notification }            from '@/models/notification.model';
+import { buildEmailPayload }       from '@/modules/notifications/notification.service';
+import { sendNotificationEmail }   from '@/services/email.service';
 import { invalidateAllHomeCaches } from '@/modules/home/home.service';
 
 // ── In-memory cache ──────────────────────────────────────────────────────────
@@ -562,15 +564,46 @@ async function notifyMatchingStudents(
       status: 'active',
       role:   'student',
     })
-      .select('_id')
+      .select('_id name email')
       .lean();
 
-    for (const s of students) {
-      void sendNotification(s._id.toString(), {
-        type:       'event_new',
-        eventId,
-        eventTitle,
-      });
+    if (students.length === 0) return;
+
+    const payload = {
+      type: 'event_new' as const,
+      eventId,
+      eventTitle,
+    };
+
+    // 1. In-app: single bulk insert (zero N+1 DB writes)
+    await Notification.insertMany(
+      students.map((s) => ({
+        userId: s._id,
+        type:   'event_new',
+        payload,
+      })),
+      { ordered: false },
+    );
+
+    // 2. Email: send in small batches with a short delay to avoid SMTP throttling
+    const BATCH_SIZE = 15;
+    const BATCH_DELAY_MS = 100;
+
+    for (let i = 0; i < students.length; i += BATCH_SIZE) {
+      const batch = students.slice(i, i + BATCH_SIZE);
+      await Promise.allSettled(
+        batch
+          .filter((s) => Boolean(s.email))
+          .map((s) =>
+            sendNotificationEmail(
+              buildEmailPayload(s.name, s.email, payload),
+            ),
+          ),
+      );
+
+      if (i + BATCH_SIZE < students.length) {
+        await new Promise((resolve) => setTimeout(resolve, BATCH_DELAY_MS));
+      }
     }
   } catch (err) {
     console.error('[notifyMatchingStudents] Failed:', err);
