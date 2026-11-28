@@ -61,6 +61,7 @@ export interface EventCard {
   eligibility: EventEligibility;
   teamSize: EventTeamSize;
   fee?: string;
+  prizePool?: string;
   link?: string;
   summary?: string;
   registrationMode: RegistrationMode;
@@ -98,6 +99,7 @@ export interface CreateEventInput {
   };
   teamSize?: { min: number; max: number };
   fee?: string;
+  prizePool?: string;
   link?: string;
   summary?: string;
   registrationMode?: RegistrationMode;
@@ -161,6 +163,7 @@ export interface ExtractedFields {
     max: number;
   } | null;
   fee?: string | null;
+  prizePool?: string | null;
   link?: string | null;
   summary?: string | null;
   coordinators?: Coordinator[] | null;

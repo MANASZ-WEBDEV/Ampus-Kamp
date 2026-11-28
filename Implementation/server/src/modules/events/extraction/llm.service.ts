@@ -24,8 +24,8 @@ export const PROMPT_VERSION = 'v3';
 
 // ── Retry / timeout constants ─────────────────────────────────────────────────
 
-const TIMEOUT_MS = 10_000;             // 10 seconds — from spec
-const RETRY_DELAYS_MS = [1000, 2000, 4000]; // exponential back-off steps
+const TIMEOUT_MS = 6_000;              // 6s per attempt — total with 1 retry stays under client's 15s timeout
+const RETRY_DELAYS_MS = [800];         // single fast retry before falling back to regex
 
 // ── Gemini client (lazy init — skipped if LLM_API_KEY is absent) ─────────────
 
@@ -62,8 +62,9 @@ Required JSON shape:
   "teamSize_min":          number | null,    // minimum team members (integer ≥ 1)
   "teamSize_max":          number | null,    // maximum team members (integer ≥ 1)
   "fee":                   string | null,    // e.g. "₹200", "Free", "Rs. 500"
+  "prizePool":             string | null,    // e.g. "₹1,50,000", "$5,000" — total prize pool / rewards if mentioned
   "link":                  string | null,    // full registration/info URL starting with https://
-  "summary":               string | null,    // ≤ 100 words: what the event is, who should apply, key highlights
+  "summary":               string | null,    // ≤ 180 characters (max 200): what the event is, who should apply, key highlights
   "coordinators":          [{"name": string, "phone": string | null, "email": string | null}] | null, // contact coordinators/faculty/student leads mentioned
   "requiresFemale":        boolean | null    // true if announcement explicitly mandates at least 1 female team member (e.g. Smart India Hackathon rule)
 }
@@ -71,7 +72,9 @@ Required JSON shape:
 Rules:
 - Dates MUST be in ISO 8601 format (YYYY-MM-DDTHH:mm:ss.sssZ). Convert "15th Nov 2026" → "2026-11-15T00:00:00.000Z".
 - If only a date is mentioned with no time, use T00:00:00.000Z.
-- For fee: extract the amount exactly as stated. If the announcement says "free", return "Free".
+- For title: extract the actual event name (ignore greeting/hype lines like "ATTENTION FUTURE INNOVATORS").
+- For fee: extract the entry/registration fee only. Do NOT confuse Prize Pool or reward amounts with Entry Fee — if no entry fee is stated, return null.
+- For prizePool: extract the total prize pool or cash prize amount if mentioned (e.g. "₹1,50,000"); otherwise return null.
 - For eligibility_branches: use standard codes — CSE, IT, ECE, ME, CE, EE, CSIT. Return null (not []) if open to all.
 - For eligibility_years: return [1], [2,3], etc. Return null (not []) if open to all years.
 - For teamSize: if solo event, return min:1 max:1. If "up to 5", return min:1 max:5.
@@ -98,6 +101,11 @@ function isRetryableError(err: unknown): boolean {
     // Gemini 429 rate limit, timeout/abort, network errors
     return (
       msg.includes('429') ||
+      msg.includes('503') ||
+      msg.includes('500') ||
+      msg.includes('high demand') ||
+      msg.includes('overloaded') ||
+      msg.includes('unavailable') ||
       msg.includes('rate limit') ||
       msg.includes('quota') ||
       msg.includes('aborted') ||
@@ -136,6 +144,7 @@ async function callGeminiWithRetry(prompt: string): Promise<string> {
     try {
       const generatePromise = model.generateContent({
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: { responseMimeType: 'application/json' },
       });
       const result = await Promise.race([generatePromise, timeoutPromise]);
       if (timeoutId) clearTimeout(timeoutId);
@@ -191,9 +200,15 @@ function mapLLMToResult(llm: ReturnType<typeof llmResponseSchema['parse']>): {
   if (llm.organizer)  extracted.organizer = llm.organizer; else uncertainFields.push('organizer');
   if (llm.deadline)   extracted.deadline = llm.deadline;   else uncertainFields.push('deadline');
   if (llm.eventDate)  extracted.eventDate = llm.eventDate; else uncertainFields.push('eventDate');
-  if (llm.fee)        extracted.fee      = llm.fee;        else uncertainFields.push('fee');
+  if (llm.fee)        extracted.fee       = llm.fee;        else uncertainFields.push('fee');
+  if (llm.prizePool)  extracted.prizePool = llm.prizePool;
   if (llm.link)       extracted.link     = llm.link;       else uncertainFields.push('link');
-  if (llm.summary)    extracted.summary  = llm.summary;    else uncertainFields.push('summary');
+  if (llm.summary) {
+    const trimmed = llm.summary.trim();
+    extracted.summary = trimmed.length > 200 ? `${trimmed.slice(0, 197).trimEnd()}...` : trimmed;
+  } else {
+    uncertainFields.push('summary');
+  }
 
   // Eligibility — null from LLM means "open to all" (not uncertain)
   // [] = open to all in the data model.
@@ -270,6 +285,7 @@ export async function llmExtract(rawMessage: string): Promise<ExtractionResult> 
 
     if (!parsed.success) {
       // Zod validation failed — treat as fallback
+      console.warn('[llmExtract] Zod parse failed:', parsed.error.issues);
       return {
         extracted: {},
         uncertainFields: [...ALL_EXTRACTABLE_FIELDS],
@@ -284,8 +300,9 @@ export async function llmExtract(rawMessage: string): Promise<ExtractionResult> 
       uncertainFields,
       usedFallback: false,
     };
-  } catch {
+  } catch (err) {
     // Any unhandled error (network, API key invalid, etc.) → fallback
+    console.warn('[llmExtract] Fallback triggered:', err instanceof Error ? err.message : String(err));
     return {
       extracted: {},
       uncertainFields: [...ALL_EXTRACTABLE_FIELDS],

@@ -55,6 +55,7 @@ export const createEventSchema = z
       .default({ min: 1, max: 1 }),
 
     fee: z.string().max(100).trim().optional(),
+    prizePool: z.string().max(100).trim().optional(),
     link: httpUrl,
     summary: z.string().max(200).trim().optional(),
 
@@ -135,6 +136,7 @@ const updateEventObject = z.object({
     .refine((ts) => ts.max >= ts.min, { message: 'teamSize.max must be >= teamSize.min' })
     .optional(),
   fee: z.string().max(100).trim().optional(),
+  prizePool: z.string().max(100).trim().optional(),
   link: httpUrl,
   summary: z.string().max(200).trim().optional(),
   coordinators: z

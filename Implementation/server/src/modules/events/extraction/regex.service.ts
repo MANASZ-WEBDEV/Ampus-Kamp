@@ -53,7 +53,7 @@ const TYPE_KEYWORDS: Array<{ pattern: RegExp; value: EventType }> = [
 // ── Date pattern (shared) ─────────────────────────────────────────────────────
 
 const DATE_PAT =
-  /\b(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}|\d{1,2}\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(?:\s+\d{4})?)/gi;
+  /\b(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}|\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(?:\s+\d{4})?)/gi;
 
 // ── Date parsing helpers ──────────────────────────────────────────────────────
 
@@ -74,8 +74,8 @@ function tryParseDate(raw: string): string | null {
     if (!isNaN(date.getTime())) return date.toISOString();
   }
 
-  // DD Month YYYY  or  Month DD, YYYY  or  DD Month
-  const verbose = raw.match(/^(\d{1,2})\s+([a-z]+)(?:\s+(\d{4}))?$/i);
+  // DD[st|nd|rd|th] Month YYYY  or  DD[st|nd|rd|th] Month
+  const verbose = raw.match(/^(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]+)(?:\s+(\d{4}))?$/i);
   if (verbose) {
     const d        = verbose[1] ?? '';
     const monthStr = verbose[2] ?? '';
@@ -103,7 +103,7 @@ function extractDates(text: string): { deadline?: string; eventDate?: string } {
 
   // Deadline contexts
   const deadlineCtx = text.match(
-    /(?:last\s+date|deadline|apply\s+by|submit\s+by|register\s+(?:by|before)|closes?\s+on)[^\n.]*?(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}|\d{1,2}\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(?:\s+\d{4})?)/gi,
+    /(?:last\s+date|deadline|apply\s+by|submit\s+by|register\s+(?:by|before)|closes?\s+on)[^\n.]*?(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}|\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(?:\s+\d{4})?)/gi,
   );
   if (deadlineCtx) {
     for (const ctx of deadlineCtx) {
@@ -150,27 +150,58 @@ function extractType(text: string): EventType | undefined {
   return undefined;
 }
 
+function stripLeadingDecorators(line: string): string {
+  return line.replace(/^[\p{Emoji_Presentation}\p{Extended_Pictographic}\s•\-–—*!]+/gu, '').trim();
+}
+
+function isHypeLine(line: string): boolean {
+  return /^(?:dear\b|to:|from:|subject:|date:|attention\b|hello\b|greetings\b|hurry\s+up\b|remember:|ready\s+to\b|step\s+out\b)/i.test(
+    line,
+  );
+}
+
 function extractTitle(text: string): string | undefined {
-  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-  for (const line of lines) {
-    if (line.length >= 5 && line.length <= 200 && !/^(dear|to|from|subject|date):/i.test(line)) {
-      return line;
-    }
-  }
-  return undefined;
+  const lines = text
+    .split(/\r?\n/)
+    .map((l) => stripLeadingDecorators(l))
+    .filter((l) => l.length >= 5 && l.length <= 200 && !isHypeLine(l));
+
+  // Prefer a line mentioning an event type keyword (e.g. "wHACKiest 2026 – 24-Hour National-Level Hackathon")
+  const withType = lines.find((l) =>
+    /\b(hackathon|competition|contest|workshop|seminar|webinar|bootcamp|summit|championship)\b/i.test(l) &&
+    !/^(?:here'?s|ready\s+to|this\s+is)/i.test(l),
+  );
+  if (withType) return withType;
+
+  return lines[0];
 }
 
 function extractFee(text: string): string | undefined {
-  const m = text.match(/(?:fee|entry\s+fee|registration\s+fee)[:\s]*(?:₹|rs\.?|inr)?\s*(\d[\d,]*)/i);
+  const m = text.match(/(?:entry\s+fee|registration\s+fee|fee)[:\s]*(?:₹|rs\.?|inr)?\s*(\d[\d,]*)/i);
   if (m && m[1]) return `₹${m[1].replace(/,/g, '')}`;
 
-  if (/\bfree\s+(?:of\s+cost|registration|entry|event)\b|\bno\s+(?:registration\s+)?fee\b/i.test(text)) {
+  if (/\bfree\s+(?:of\s+cost|registration|entry|event)\b|\bno\s+(?:registration\s+|entry\s+)?fee\b/i.test(text)) {
     return 'Free';
   }
 
-  const rupee = text.match(/₹\s*(\d[\d,]*)/);
-  if (rupee && rupee[1]) return `₹${rupee[1].replace(/,/g, '')}`;
+  // Only match standalone ₹ amounts on lines that are NOT about prize pools / rewards
+  for (const line of text.split(/\r?\n/)) {
+    if (/\b(prize|pool|reward|worth|winning|scholarship|grant)\b/i.test(line)) continue;
+    const rupee = line.match(/₹\s*(\d[\d,]*)/);
+    if (rupee && rupee[1]) return `₹${rupee[1].replace(/,/g, '')}`;
+  }
 
+  return undefined;
+}
+
+function extractPrizePool(text: string): string | undefined {
+  const m = text.match(
+    /(?:prize\s*pool|total\s*prizes?|cash\s*prizes?|prizes?\s*worth|rewards?)[:\s]*(?:₹|rs\.?|inr|\$)?\s*(\d[\d,]*)/i,
+  );
+  if (m && m[1]) {
+    const hasDollar = /\$\s*\d/.test(m[0]);
+    return `${hasDollar ? '$' : '₹'}${m[1]}`;
+  }
   return undefined;
 }
 
@@ -180,8 +211,8 @@ function extractLink(text: string): string | undefined {
 }
 
 function extractTeamSize(text: string): { min: number; max: number } | undefined {
-  const range = text.match(/team\s+(?:of|size)\s+(\d+)\s*(?:to|-)\s*(\d+)/i)
-    ?? text.match(/(\d+)\s+to\s+(\d+)\s+(?:members?|participants?)/i);
+  const range = text.match(/team\s+(?:of|size)\s*[:\-]?\s*(\d+)\s*(?:to|[-–—])\s*(\d+)/i)
+    ?? text.match(/(\d+)\s*(?:to|[-–—])\s*(\d+)\s+(?:members?|participants?)/i);
   if (range && range[1] && range[2]) {
     return { min: parseInt(range[1], 10), max: parseInt(range[2], 10) };
   }
@@ -214,9 +245,14 @@ function extractBranches(text: string): string[] | undefined {
 function extractYears(text: string): number[] | undefined {
   const found = new Set<number>();
 
-  const ordinals = text.matchAll(/\b([1-4])(?:st|nd|rd|th)\s+year\b/gi);
-  for (const m of ordinals) {
-    if (m[1]) found.add(parseInt(m[1], 10));
+  // Match sequences like "1st, 2nd & 3rd Year" or "2nd Year"
+  const ordinalLists = text.matchAll(/((?:[1-4](?:st|nd|rd|th)(?:\s*[,&/]\s*|\s+and\s+|\s+to\s+|\s*[-–]\s*)?)+)\s*years?\b/gi);
+  for (const match of ordinalLists) {
+    if (match[1]) {
+      for (const n of match[1].matchAll(/\b([1-4])(?:st|nd|rd|th)\b/gi)) {
+        if (n[1]) found.add(parseInt(n[1], 10));
+      }
+    }
   }
 
   const yearList = text.match(/\byear(?:s)?\s*[:\-]?\s*([\d,\s&and]+)/i);
@@ -232,7 +268,10 @@ function extractYears(text: string): number[] | undefined {
 }
 
 function extractSummary(text: string): string | undefined {
-  const paragraphs = text.split(/\r?\n\r?\n/).map((p) => p.trim()).filter(Boolean);
+  const paragraphs = text
+    .split(/\r?\n\r?\n/)
+    .map((p) => stripLeadingDecorators(p))
+    .filter((p) => p && !isHypeLine(p));
   for (const p of paragraphs) {
     if (p.length >= 30 && p.length <= 600) {
       const words = p.split(/\s+/);
@@ -296,6 +335,9 @@ export function regexExtract(rawMessage: string): ExtractedEventFields {
     const fee = extractFee(rawMessage);
     if (fee) result.fee = fee;
 
+    const prizePool = extractPrizePool(rawMessage);
+    if (prizePool) result.prizePool = prizePool;
+
     const link = extractLink(rawMessage);
     if (link) result.link = link;
 
@@ -316,7 +358,7 @@ export function regexExtract(rawMessage: string): ExtractedEventFields {
     if (summary) result.summary = summary;
 
     const requiresFemale = extractRequiresFemale(rawMessage);
-    if (typeof requiresFemale === 'boolean') result.requiresFemale = requiresFemale;
+    result.requiresFemale = requiresFemale ?? false;
 
     const coordinators = extractCoordinators(rawMessage);
     if (coordinators && coordinators.length > 0) result.coordinators = coordinators;

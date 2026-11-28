@@ -46,6 +46,7 @@ export interface EventCard {
   eligibility: IEvent['eligibility'];
   teamSize: IEvent['teamSize'];
   fee?: string;
+  prizePool?: string;
   link?: string;
   summary?: string;
   coordinators?: IEvent['coordinators'];
@@ -109,6 +110,7 @@ function toEventCard(
     eligibility: doc.eligibility,
     teamSize: doc.teamSize,
     fee: doc.fee,
+    prizePool: doc.prizePool,
     link: doc.link,
     summary: doc.summary,
     coordinators: doc.coordinators,
@@ -406,6 +408,7 @@ export async function createEvent(actor: AuthUser, body: CreateEventBody): Promi
     eligibility: body.eligibility ?? { branches: [], years: [] },
     teamSize: body.teamSize ?? { min: 1, max: 1 },
     fee: body.fee,
+    prizePool: body.prizePool,
     link,
     summary: body.summary,
     coordinators: body.coordinators,
@@ -472,6 +475,7 @@ export async function updateEvent(
     ...(body.eligibility !== undefined && { eligibility: body.eligibility }),
     ...(body.teamSize !== undefined && { teamSize: body.teamSize }),
     ...(body.fee !== undefined && { fee: body.fee }),
+    ...(body.prizePool !== undefined && { prizePool: body.prizePool }),
     ...(link !== undefined && { link }),
     ...(body.summary !== undefined && { summary: body.summary }),
     ...(body.coordinators !== undefined && { coordinators: body.coordinators }),

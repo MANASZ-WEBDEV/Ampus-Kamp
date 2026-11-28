@@ -15,7 +15,7 @@ const envSchema = z.object({
   // Optional — validated at feature-build time, not startup
   CLOUDINARY_URL: z.string().optional(),
   LLM_API_KEY: z.string().optional(),
-  LLM_MODEL: z.string().default('gemini-1.5-flash'),
+  LLM_MODEL: z.string().default('gemini-3.5-flash-lite'),
   EMAIL_HOST: z.string().optional(),
   EMAIL_PORT: z.coerce.number().optional(),
   EMAIL_USER: z.string().optional(),

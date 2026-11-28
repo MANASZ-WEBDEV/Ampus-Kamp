@@ -235,6 +235,11 @@ export default function EventDetailPage() {
       icon:  'payments',
       value: event.fee ?? 'Free',
     },
+    ...(event.prizePool ? [{
+      label: 'Prize Pool',
+      icon:  'emoji_events',
+      value: event.prizePool,
+    }] : []),
     {
       label: 'Mode',
       icon:  event.registrationMode === 'external' ? 'open_in_new' : 'location_on',

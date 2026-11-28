@@ -81,9 +81,12 @@ function extractionToForm(extracted: ExtractedFields): CreateEventInput {
       min: extracted.teamSize?.min ?? 1,
       max: extracted.teamSize?.max ?? 4,
     },
-    fee:              extracted.fee     ?? '',
+    fee:              extracted.fee ?? (extracted.link ? '0' : ''),
+    prizePool:        extracted.prizePool ?? '',
     link:             extracted.link    ?? '',
-    summary:          extracted.summary ?? '',
+    summary:          extracted.summary
+      ? (extracted.summary.length > 200 ? `${extracted.summary.slice(0, 197).trimEnd()}...` : extracted.summary)
+      : '',
     requiresFemale:   extracted.requiresFemale ?? false,
     coordinators:     extracted.coordinators ?? [],
     registrationMode: 'in_app',
@@ -203,6 +206,10 @@ export function ExtractionConfirmForm({ rawMessage, result, onBack }: Extraction
 
       const payload: CreateEventInput = {
         ...form,
+        organizer:   form.organizer?.trim() || undefined,
+        fee:         form.fee?.trim() || undefined,
+        prizePool:   form.prizePool?.trim() || undefined,
+        summary:     form.summary?.trim() ? form.summary.trim().slice(0, 200) : undefined,
         coordinators: validCoordinators.length > 0 ? validCoordinators : undefined,
         requiresFemale: form.requiresFemale ?? false,
         deadline:             dateInputToIso(form.deadline ?? ''),
@@ -372,7 +379,11 @@ export function ExtractionConfirmForm({ rawMessage, result, onBack }: Extraction
 
       {/* ── Organizer ────────────────────────────────────────────────────── */}
       <div>
-        <FieldLabel htmlFor="ec-organizer" label="Organizer / Department" field="organizer" />
+        <FieldLabel
+          htmlFor="ec-organizer"
+          label={form.link ? 'Organizer / Department (Optional — external event)' : 'Organizer / Department'}
+          field="organizer"
+        />
         <input
           id="ec-organizer"
           value={form.organizer ?? ''}
@@ -505,34 +516,54 @@ export function ExtractionConfirmForm({ rawMessage, result, onBack }: Extraction
           <div>
             <div className="font-label-md text-xs font-bold text-on-surface flex items-center gap-1.5">
               At least 1 Female Member Mandatory
-              {uncertain.has('requiresFemale') && <UncertainBadge />}
             </div>
             <div className="font-body-sm text-xs text-on-surface-variant">
               Enforce gender diversity in registered teams (e.g. SIH hackathon criterion)
             </div>
           </div>
         </div>
-        <input
-          type="checkbox"
+        <button
+          type="button"
           id="ec-requiresFemale"
-          checked={form.requiresFemale ?? false}
-          onChange={e => set('requiresFemale', e.target.checked)}
-          className="w-5 h-5 accent-primary rounded cursor-pointer"
-        />
+          role="switch"
+          aria-checked={form.requiresFemale ?? false}
+          onClick={() => set('requiresFemale', !(form.requiresFemale ?? false))}
+          className={`relative inline-flex h-7 w-12 flex-shrink-0 cursor-pointer rounded-full transition-colors duration-200 ${
+            form.requiresFemale ? 'bg-primary' : 'bg-surface-container-high'
+          }`}
+        >
+          <span
+            className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200 mt-1 ${
+              form.requiresFemale ? 'translate-x-6' : 'translate-x-1'
+            }`}
+          />
+        </button>
       </div>
 
-      {/* ── Fee ──────────────────────────────────────────────────────────── */}
-      <div>
-        <FieldLabel htmlFor="ec-fee" label="Entry Fee" field="fee" />
-        <input
-          id="ec-fee"
-          value={form.fee ?? ''}
-          onChange={e => set('fee', e.target.value)}
-          placeholder="e.g. ₹200 or Free"
-          className={`w-full px-4 py-3 bg-surface-container-low text-on-surface font-body-md text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all shadow-sm ${
-            uncertain.has('fee') ? 'ring-1 ring-yellow-400/50' : ''
-          }`}
-        />
+      {/* ── Fee & Prize Pool ─────────────────────────────────────────────── */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <FieldLabel htmlFor="ec-fee" label="Entry Fee" field="fee" />
+          <input
+            id="ec-fee"
+            value={form.fee ?? ''}
+            onChange={e => set('fee', e.target.value)}
+            placeholder={form.link ? '0 (check external site)' : 'e.g. ₹200 or Free'}
+            className={`w-full px-4 py-3 bg-surface-container-low text-on-surface font-body-md text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all shadow-sm ${
+              uncertain.has('fee') ? 'ring-1 ring-yellow-400/50' : ''
+            }`}
+          />
+        </div>
+        <div>
+          <FieldLabel htmlFor="ec-prizePool" label="Prize Pool" field="prizePool" />
+          <input
+            id="ec-prizePool"
+            value={form.prizePool ?? ''}
+            onChange={e => set('prizePool', e.target.value)}
+            placeholder="e.g. ₹1,50,000"
+            className="w-full px-4 py-3 bg-surface-container-low text-on-surface font-body-md text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all shadow-sm"
+          />
+        </div>
       </div>
 
       {/* ── Link ─────────────────────────────────────────────────────────── */}

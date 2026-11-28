@@ -59,6 +59,8 @@ export const llmResponseSchema = z.object({
 
   fee: z.string().max(100).nullable().catch(null),
 
+  prizePool: z.string().max(100).nullable().catch(null),
+
   link: z
     .string()
     .url()
@@ -104,6 +106,7 @@ export interface ExtractedEventFields {
     max: number;
   };
   fee?: string;
+  prizePool?: string;
   link?: string;
   summary?: string;
   coordinators?: Array<{
@@ -135,6 +138,7 @@ export const ALL_EXTRACTABLE_FIELDS: (keyof ExtractedEventFields | string)[] = [
   'eligibility',
   'teamSize',
   'fee',
+  'prizePool',
   'link',
   'summary',
   'coordinators',
