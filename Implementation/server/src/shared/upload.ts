@@ -1,6 +1,8 @@
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
+import { v2 as cloudinary } from 'cloudinary';
+import { env } from '@/config/env';
 import { AppError } from '@/shared/errors';
 
 // ── Upload directory ──────────────────────────────────────────────────────────
@@ -74,4 +76,29 @@ export const singleProofUpload = proofUpload.single('proof');
 /** Absolute path for a stored proof file, relative to CWD */
 export function getProofUrl(filename: string): string {
   return `/uploads/${filename}`;
+}
+
+/**
+ * uploadProofToStorage — uploads a multer-saved proof file to Cloudinary when
+ * CLOUDINARY_URL is configured and returns its HTTPS secure_url; otherwise
+ * falls back to the local `/uploads/<filename>` path.
+ */
+export async function uploadProofToStorage(file: Express.Multer.File): Promise<string> {
+  if (!env.CLOUDINARY_URL) {
+    return getProofUrl(file.filename);
+  }
+
+  const parsed = new URL(env.CLOUDINARY_URL);
+  cloudinary.config({
+    cloud_name: parsed.hostname,
+    api_key:    decodeURIComponent(parsed.username),
+    api_secret: decodeURIComponent(parsed.password),
+  });
+
+  const res = await cloudinary.uploader.upload(file.path, {
+    folder: 'ampus/proofs',
+    resource_type: 'auto',
+  });
+  fs.unlink(file.path, () => {});
+  return res.secure_url;
 }

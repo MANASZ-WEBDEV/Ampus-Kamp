@@ -3,6 +3,7 @@ import fs from 'fs';
 import { Participation }   from '@/models/participation.model';
 import { AuditLog }        from '@/models/auditLog.model';
 import { sha256 }          from '@/shared/utils/hash';
+import { uploadProofToStorage } from '@/shared/upload';
 import {
   ConflictError,
   ForbiddenError,
@@ -31,7 +32,7 @@ export async function createParticipation(
 ) {
   const fileBuffer = fs.readFileSync(file.path);
   const proofHash  = sha256(fileBuffer);
-  const proofUrl   = `/uploads/${file.filename}`;
+  const proofUrl   = await uploadProofToStorage(file);
 
   try {
     const doc = await Participation.create({

@@ -5,6 +5,7 @@ import { Credential }               from '@/models/credential.model';
 import { AuditLog }                 from '@/models/auditLog.model';
 import { getSetting }               from '@/models/setting.model';
 import { sha256 }                   from '@/shared/utils/hash';
+import { uploadProofToStorage }     from '@/shared/upload';
 import { runQrPipeline }            from './qr-verify.service';
 import { sendNotification }         from '@/modules/notifications/notification.service';
 import {
@@ -44,7 +45,6 @@ export async function createCredential(
   // 1. Compute SHA-256 of the uploaded file (server-computed, never from client)
   const fileBuffer = fs.readFileSync(file.path);
   const proofHash  = sha256(fileBuffer);
-  const proofUrl   = `/uploads/${file.filename}`;
 
   // 2. Quota check: max uploads per 24h
   const uploadsPerDay  = await getSetting<number>('credentialUploadPerDay', 5);
@@ -110,6 +110,7 @@ export async function createCredential(
     throw new AppError('User has no department assigned.', 400, 'NO_DEPARTMENT');
   }
   const departmentId = new mongoose.Types.ObjectId(user.department);
+  const proofUrl     = await uploadProofToStorage(file);
 
   // 7. Insert Credential
   try {
