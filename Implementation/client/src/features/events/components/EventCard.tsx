@@ -326,8 +326,10 @@ export function EventCardComponent({ event }: EventCardProps) {
                 : 'bg-primary-container text-on-primary hover:opacity-95'
             }`}
           >
-            <span>{ctaLabel(event)}</span>
-            <span className="material-symbols-outlined text-[15px]">{ctaIcon(event)}</span>
+            <span>{isFaculty ? 'View Event' : ctaLabel(event)}</span>
+            <span className="material-symbols-outlined text-[15px]">
+              {isFaculty ? 'visibility' : ctaIcon(event)}
+            </span>
           </button>
         </div>
       </div>
