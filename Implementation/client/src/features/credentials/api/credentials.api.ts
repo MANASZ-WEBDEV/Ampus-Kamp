@@ -87,6 +87,20 @@ export async function editCredential(
   credentialId: string,
   input: EditCredentialInput,
 ): Promise<Credential> {
+  if (input.proof) {
+    const form = new FormData();
+    if (input.session)       form.append('session', input.session);
+    if (input.year)          form.append('year', String(input.year));
+    if (input.tier)          form.append('tier', input.tier);
+    if (input.certificateId) form.append('certificateId', input.certificateId);
+    form.append('proof', input.proof);
+    const res = await apiClient.patch<{ data: Credential }>(
+      `/credentials/${credentialId}`,
+      form,
+    );
+    return res.data.data;
+  }
+
   const res = await apiClient.patch<{ data: Credential }>(
     `/credentials/${credentialId}`,
     input,

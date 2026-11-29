@@ -1,4 +1,5 @@
 import express from 'express';
+import path from 'path';
 import helmet from 'helmet';
 import cors from 'cors';
 import morgan from 'morgan';
@@ -58,6 +59,9 @@ export function createApp(): express.Application {
 
   // ── Global API rate limit ────────────────────────────────────────────────────
   app.use('/api', apiLimiter);
+
+  // ── Static uploads (local PDF / fallback proofs) ────────────────────────────
+  app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 
   // ── Feature routes ───────────────────────────────────────────────────────────
   mountRoutes(app);

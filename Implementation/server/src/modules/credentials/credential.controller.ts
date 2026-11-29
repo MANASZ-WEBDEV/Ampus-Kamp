@@ -56,7 +56,7 @@ export const getMyApprovals = asyncHandler<AuthRequest>(async (req, res: Respons
 
 export const editCredential = asyncHandler<AuthRequest>(async (req, res: Response) => {
   const { id } = req.params as { id: string };
-  const result = await svc.editCredential(req.user, id, req.body);
+  const result = await svc.editCredential(req.user, id, req.body, req.file);
   res.status(200).json({ data: result });
 });
 

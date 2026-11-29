@@ -85,6 +85,7 @@ export interface EditCredentialInput {
   year?: number;
   tier?: CredTier;
   certificateId?: string;
+  proof?: File;
 }
 
 export interface VerifyCredentialInput {

@@ -192,12 +192,13 @@ export default function AddAchievementPage() {
 
     setSubmitting(true);
     try {
-      if (isEditing && !file) {
+      if (isEditing && !stateObj?.resubmit) {
         await editCredMut({
-          session: session.trim(),
+          session:       session.trim(),
           year,
           tier,
           certificateId: certificateId.trim(),
+          proof:         file ?? undefined,
         });
       } else {
         if (!file) {
@@ -568,6 +569,32 @@ export default function AddAchievementPage() {
                 onChange={handleFileChange}
                 className="hidden"
               />
+              {isEditing && editCred?.proofUrl && !file && (
+                <div className="mb-2 p-3 rounded-xl bg-surface-container-low border border-outline-variant/30 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="material-symbols-outlined text-[20px] text-primary shrink-0">
+                      description
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-on-surface truncate">
+                        Current Proof Document
+                      </p>
+                      <p className="text-[11px] text-on-surface-variant truncate">
+                        {editCred.proofUrl.split('/').pop() || 'Attached proof'}
+                      </p>
+                    </div>
+                  </div>
+                  <a
+                    href={editCred.proofUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary/10 text-primary text-xs font-semibold hover:bg-primary/20 transition-colors"
+                  >
+                    <span className="material-symbols-outlined text-[14px]">open_in_new</span>
+                    View
+                  </a>
+                </div>
+              )}
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}

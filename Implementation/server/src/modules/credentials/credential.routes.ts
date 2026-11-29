@@ -61,6 +61,7 @@ credentialsRouter.patch(
   '/:id',
   requireAuth,
   requireRole([...ALL_ROLES]),
+  singleProofUpload,
   validate(editCredentialSchema),
   ctrl.editCredential,
 );

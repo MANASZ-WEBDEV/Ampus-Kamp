@@ -220,6 +220,7 @@ export async function editCredential(
   user: AuthUser,
   credentialId: string,
   body: EditCredentialBody,
+  file?: Express.Multer.File,
 ) {
   const cred = await Credential.findById(credentialId);
   if (!cred) throw new NotFoundError('Credential');
@@ -251,6 +252,12 @@ export async function editCredential(
   if (body.year)          cred.year          = body.year;
   if (body.tier)          cred.tier          = body.tier;
   if (body.certificateId) cred.certificateId = body.certificateId;
+
+  if (file) {
+    const fileBuffer = fs.readFileSync(file.path);
+    cred.proofHash   = sha256(fileBuffer);
+    cred.proofUrl    = await uploadProofToStorage(file);
+  }
 
   await cred.save();
   return cred.toObject();
