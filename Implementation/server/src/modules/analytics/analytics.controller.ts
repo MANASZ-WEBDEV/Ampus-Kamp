@@ -4,6 +4,7 @@ import {
   breakdownParamsSchema,
   breakdownQuerySchema,
   summaryQuerySchema,
+  leaderboardQuerySchema,
 } from './analytics.schema';
 import {
   getDepartmentRanking,
@@ -11,6 +12,7 @@ import {
   getInstituteSummary,
   exportRankingCsv,
   getMyPoints,
+  getContributorLeaderboard,
 } from './analytics.service';
 import type { AuthUser } from '@/shared/types';
 
@@ -91,6 +93,20 @@ export async function getMePoints(
 ): Promise<void> {
   try {
     const data = await getMyPoints(req.user as AuthUser);
+    res.status(200).json({ data });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function getLeaderboard(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const query = leaderboardQuerySchema.parse(req.query);
+    const data  = await getContributorLeaderboard(query);
     res.status(200).json({ data });
   } catch (err) {
     next(err);

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useRanking, useSummary, useExportCsv } from '../hooks/useAnalytics';
 import { RankCard } from '../components/RankCard';
+import { ContributorLeaderboard } from '../components/ContributorLeaderboard';
 import { useAuth } from '@/features/auth/context/AuthContext';
 import type { AnalyticsMetric } from '../types';
 
@@ -203,6 +204,9 @@ export default function DepartmentRankingPage() {
             ))}
           </div>
         )}
+
+        {/* ── Top Contributors Leaderboard ─────────────────────────────────── */}
+        <ContributorLeaderboard year={year} />
       </div>
     </div>
   );

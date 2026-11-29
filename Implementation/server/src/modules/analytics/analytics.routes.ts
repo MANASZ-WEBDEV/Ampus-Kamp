@@ -1,11 +1,14 @@
 import { Router } from 'express';
 import { requireAuth, requireRole } from '@/shared/middleware';
-import { getRanking, getBreakdown, getSummary, exportCsv, getMePoints } from './analytics.controller';
+import { getRanking, getBreakdown, getSummary, exportCsv, getMePoints, getLeaderboard } from './analytics.controller';
 
 export const analyticsRouter = Router();
 
 // ── GET /analytics/me ─────────────────────────────────────────────────────────
 analyticsRouter.get('/me', requireAuth, getMePoints);
+
+// ── GET /analytics/leaderboard ────────────────────────────────────────────────
+analyticsRouter.get('/leaderboard', requireAuth, getLeaderboard);
 
 // ── GET /analytics/department-ranking ─────────────────────────────────────────
 // Full ranking visible to all dept_head+ (competitive transparency is the point).

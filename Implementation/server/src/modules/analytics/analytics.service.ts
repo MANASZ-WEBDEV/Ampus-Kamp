@@ -2,11 +2,12 @@ import mongoose from 'mongoose';
 import { Credential }   from '@/models/credential.model';
 import { Event }        from '@/models/event.model';
 import { Dept }         from '@/models/dept.model';
+import { User }         from '@/models/user.model';
 import { getSetting }   from '@/models/setting.model';
 import { ForbiddenError } from '@/shared/errors';
 import { getCache, setCache } from '@/shared/cache';
 import type { AuthUser } from '@/shared/types';
-import type { RankingQuery, BreakdownQuery, SummaryQuery } from './analytics.schema';
+import type { RankingQuery, BreakdownQuery, SummaryQuery, LeaderboardQuery } from './analytics.schema';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -431,6 +432,136 @@ export async function getMyPoints(user: AuthUser): Promise<UserPointsSummary> {
     verifiedCount,
     publishedEventsCount,
   };
+}
+
+// ── getContributorLeaderboard ─────────────────────────────────────────────────
+
+export interface LeaderboardEntry {
+  rank: number;
+  user: {
+    id:           string;
+    name:         string;
+    enrollmentNo: string;
+    role:         string;
+    department:   { id: string; code: string; name: string } | null;
+  };
+  credentialPoints:     number;
+  eventPoints:          number;
+  totalPoints:          number;
+  verifiedCerts:        number;
+  publishedEventsCount: number;
+}
+
+export async function getContributorLeaderboard({
+  year = CURRENT_YEAR,
+  role = 'all',
+  limit = 25,
+}: LeaderboardQuery): Promise<LeaderboardEntry[]> {
+  const cacheKey = `analytics:leaderboard:${year}:${role}:${limit}`;
+  const cached   = getCache<LeaderboardEntry[]>(cacheKey);
+  if (cached) return cached;
+
+  const yearStart = new Date(Date.UTC(year, 0, 1));
+  const yearEnd   = new Date(Date.UTC(year + 1, 0, 1));
+
+  const [tierPoints, eventPostPoints, credAgg, eventAgg] = await Promise.all([
+    getSetting<Record<string, number>>(
+      'tierPoints',
+      { pass: 1, elite: 2, elite_silver: 3, elite_gold: 4 },
+    ),
+    getSetting<number>('eventPostPoints', 1),
+    Credential.aggregate<{ _id: { userId: mongoose.Types.ObjectId; tier: string }; count: number }>([
+      { $match: { 'verification.status': 'verified', year } },
+      { $group: { _id: { userId: '$studentId', tier: '$tier' }, count: { $sum: 1 } } },
+    ]),
+    Event.aggregate<{ _id: mongoose.Types.ObjectId; count: number }>([
+      {
+        $match: {
+          deletedAt: { $exists: false },
+          status:    { $in: ['published', 'registration_closed', 'concluded', 'archived'] },
+          createdAt: { $gte: yearStart, $lt: yearEnd },
+        },
+      },
+      { $group: { _id: '$postedBy', count: { $sum: 1 } } },
+    ]),
+  ]);
+
+  const scoreMap = new Map<string, {
+    credentialPoints: number;
+    verifiedCerts: number;
+    eventPoints: number;
+    publishedEventsCount: number;
+  }>();
+
+  const ensure = (id: string) => {
+    let entry = scoreMap.get(id);
+    if (!entry) {
+      entry = { credentialPoints: 0, verifiedCerts: 0, eventPoints: 0, publishedEventsCount: 0 };
+      scoreMap.set(id, entry);
+    }
+    return entry;
+  };
+
+  for (const row of credAgg) {
+    const id = row._id.userId.toString();
+    const s  = ensure(id);
+    s.verifiedCerts    += row.count;
+    s.credentialPoints += (tierPoints[row._id.tier] ?? 0) * row.count;
+  }
+
+  for (const row of eventAgg) {
+    const id = row._id.toString();
+    const s  = ensure(id);
+    s.publishedEventsCount += row.count;
+    s.eventPoints          += row.count * eventPostPoints;
+  }
+
+  const userIds = Array.from(scoreMap.keys()).map(id => new mongoose.Types.ObjectId(id));
+  if (userIds.length === 0) return [];
+
+  const users = await User.find({ _id: { $in: userIds } })
+    .select('name enrollmentNo role department')
+    .populate<{ department: { _id: mongoose.Types.ObjectId; code: string; name: string } | null }>('department', 'code name')
+    .lean();
+
+  const filtered = users
+    .filter(u => {
+      if (role === 'student') return u.role === 'student';
+      if (role === 'staff')   return u.role !== 'student';
+      return true;
+    })
+    .map(u => {
+      const s = scoreMap.get(u._id.toString())!;
+      const totalPoints = s.credentialPoints + s.eventPoints;
+      return {
+        user: {
+          id:           u._id.toString(),
+          name:         u.name,
+          enrollmentNo: u.enrollmentNo,
+          role:         u.role,
+          department:   u.department
+            ? { id: u.department._id.toString(), code: u.department.code, name: u.department.name }
+            : null,
+        },
+        credentialPoints:     s.credentialPoints,
+        eventPoints:          s.eventPoints,
+        totalPoints,
+        verifiedCerts:        s.verifiedCerts,
+        publishedEventsCount: s.publishedEventsCount,
+      };
+    })
+    .filter(item => item.totalPoints > 0)
+    .sort((a, b) =>
+      b.totalPoints - a.totalPoints ||
+      b.credentialPoints - a.credentialPoints ||
+      b.publishedEventsCount - a.publishedEventsCount ||
+      a.user.name.localeCompare(b.user.name),
+    )
+    .slice(0, limit)
+    .map((item, idx) => ({ rank: idx + 1, ...item }));
+
+  setCache(cacheKey, filtered, CACHE_TTL);
+  return filtered;
 }
 
 // ── exportRankingCsv ──────────────────────────────────────────────────────────

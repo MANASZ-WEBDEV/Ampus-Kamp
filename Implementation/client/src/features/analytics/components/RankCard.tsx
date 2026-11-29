@@ -122,7 +122,12 @@ export function RankCard({ row, activeMetric }: RankCardProps) {
       {/* Participation rate progress bar */}
       <div className="space-y-1">
         <div className="flex justify-between font-label-sm text-label-sm text-on-surface-variant">
-          <span>{row.uniqueStudents} students with certs</span>
+          <span>
+            {row.uniqueStudents} students with certs
+            {typeof row.publishedEvents === 'number' && row.publishedEvents > 0 && (
+              <> · {row.publishedEvents} events (+{row.eventPoints ?? 0} pts)</>
+            )}
+          </span>
           <span>of {row.studentStrength}</span>
         </div>
         <div className="h-1.5 rounded-full bg-surface-variant overflow-hidden">

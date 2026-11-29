@@ -15,7 +15,29 @@ export interface DeptRankRow {
   totalCredentials:         number;
   participationRate:        number;   // uniqueStudents / strength * 100
   perHundred:               number;   // totalCredentials / strength * 100
-  weightedPointsPerHundred: number;   // Σ(tierPoints[tier] * count) / strength * 100
+  weightedPointsPerHundred: number;   // (Σ(tierPoints[tier] * count) + eventPoints) / strength * 100
+  publishedEvents?:         number;
+  eventPoints?:             number;
+}
+
+// ── Contributor Leaderboard ───────────────────────────────────────────────────
+
+export type LeaderboardRoleFilter = 'all' | 'student' | 'staff';
+
+export interface LeaderboardEntry {
+  rank: number;
+  user: {
+    id:           string;
+    name:         string;
+    enrollmentNo: string;
+    role:         string;
+    department:   { id: string; code: string; name: string } | null;
+  };
+  credentialPoints:     number;
+  eventPoints:          number;
+  totalPoints:          number;
+  verifiedCerts:        number;
+  publishedEventsCount: number;
 }
 
 // ── Breakdown ─────────────────────────────────────────────────────────────────

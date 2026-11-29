@@ -1,16 +1,18 @@
 import { useQuery, useMutation } from '@tanstack/react-query';
-import { getRanking, getBreakdown, getSummary, getMyPoints, exportCsv } from '../api/analytics.api';
-import type { AnalyticsMetric } from '../types';
+import { getRanking, getBreakdown, getSummary, getMyPoints, getLeaderboard, exportCsv } from '../api/analytics.api';
+import type { AnalyticsMetric, LeaderboardRoleFilter } from '../types';
 
 // ── Cache key factory ─────────────────────────────────────────────────────────
 
 export const analyticsKeys = {
-  me:        ()                                        => ['analytics', 'me'] as const,
-  ranking:   (year: number, metric: AnalyticsMetric) =>
+  me:          ()                                                         => ['analytics', 'me'] as const,
+  leaderboard: (year: number, role: LeaderboardRoleFilter, limit: number) =>
+    ['analytics', 'leaderboard', year, role, limit] as const,
+  ranking:     (year: number, metric: AnalyticsMetric)                    =>
     ['analytics', 'ranking', year, metric] as const,
-  breakdown: (deptId: string, year: number) =>
+  breakdown:   (deptId: string, year: number)                             =>
     ['analytics', 'breakdown', deptId, year] as const,
-  summary:   (year: number) =>
+  summary:     (year: number)                                             =>
     ['analytics', 'summary', year] as const,
 };
 
@@ -23,6 +25,20 @@ export function useMyPoints() {
     queryKey: analyticsKeys.me(),
     queryFn:  getMyPoints,
     staleTime: 30_000,
+  });
+}
+
+// ── useLeaderboard ────────────────────────────────────────────────────────────
+
+export function useLeaderboard(
+  year: number,
+  role: LeaderboardRoleFilter = 'all',
+  limit = 25,
+) {
+  return useQuery({
+    queryKey: analyticsKeys.leaderboard(year, role, limit),
+    queryFn:  () => getLeaderboard(year, role, limit),
+    staleTime: 60_000,
   });
 }
 

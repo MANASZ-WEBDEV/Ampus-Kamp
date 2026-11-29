@@ -4,6 +4,8 @@ import type {
   DeptRankRow,
   DeptBreakdown,
   InstituteSummary,
+  LeaderboardEntry,
+  LeaderboardRoleFilter,
 } from '../types';
 
 const BASE = '/analytics';
@@ -20,6 +22,19 @@ export interface UserPointsSummary {
 
 export async function getMyPoints(): Promise<UserPointsSummary> {
   const res = await apiClient.get<{ data: UserPointsSummary }>(`${BASE}/me`);
+  return res.data.data;
+}
+
+// ── Contributor Leaderboard ───────────────────────────────────────────────────
+
+export async function getLeaderboard(
+  year: number,
+  role: LeaderboardRoleFilter = 'all',
+  limit = 25,
+): Promise<LeaderboardEntry[]> {
+  const res = await apiClient.get<{ data: LeaderboardEntry[] }>(`${BASE}/leaderboard`, {
+    params: { year, role, limit },
+  });
   return res.data.data;
 }
 

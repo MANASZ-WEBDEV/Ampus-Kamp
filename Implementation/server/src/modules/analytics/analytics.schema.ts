@@ -45,3 +45,13 @@ export const summaryQuerySchema = z.object({
 });
 
 export type SummaryQuery = z.infer<typeof summaryQuerySchema>;
+
+// ── Leaderboard query ─────────────────────────────────────────────────────────
+
+export const leaderboardQuerySchema = z.object({
+  year:  yearSchema,
+  role:  z.enum(['all', 'student', 'staff']).default('all'),
+  limit: z.coerce.number().int().min(1).max(100).default(25),
+});
+
+export type LeaderboardQuery = z.infer<typeof leaderboardQuerySchema>;
