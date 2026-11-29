@@ -215,6 +215,21 @@ export default function SettingsPage() {
                 </div>
               ))}
             </div>
+            <div className="mt-4 pt-3 border-t border-outline-variant/40 flex items-center justify-between">
+              <div>
+                <p className="font-medium text-on-surface text-sm">Published event points</p>
+                <p className="text-xs text-on-surface-variant">Points awarded per published campus event</p>
+              </div>
+              <input
+                type="number"
+                min={0}
+                max={50}
+                value={merged.eventPostPoints ?? 1}
+                onChange={(e) => update('eventPostPoints', Number(e.target.value))}
+                className="w-20 px-2 py-1.5 rounded-xl bg-surface text-on-surface text-sm text-center
+                           outline-none focus:ring-2 focus:ring-primary border border-outline-variant"
+              />
+            </div>
           </div>
         </div>
       )}

@@ -10,6 +10,7 @@ import {
   getDeptBreakdown,
   getInstituteSummary,
   exportRankingCsv,
+  getMyPoints,
 } from './analytics.service';
 import type { AuthUser } from '@/shared/types';
 
@@ -77,6 +78,19 @@ export async function getSummary(
   try {
     const query = summaryQuerySchema.parse(req.query);
     const data  = await getInstituteSummary(query);
+    res.status(200).json({ data });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function getMePoints(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const data = await getMyPoints(req.user as AuthUser);
     res.status(200).json({ data });
   } catch (err) {
     next(err);

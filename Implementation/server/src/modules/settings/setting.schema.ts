@@ -24,6 +24,7 @@ export const putSettingsSchema = z.object({
         elite_gold:   z.number().int().min(0),
       })
       .optional(),
+    eventPostPoints: z.number().int().min(0).max(50).optional(),
   }).refine(
     (data) => Object.keys(data).length > 0,
     { message: 'At least one setting field must be provided.' },
@@ -52,4 +53,5 @@ export interface SettingsDto {
     elite_silver: number;
     elite_gold:   number;
   };
+  eventPostPoints: number;
 }

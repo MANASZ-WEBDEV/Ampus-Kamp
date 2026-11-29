@@ -15,6 +15,7 @@ export interface SettingsDto {
     elite_silver: number;
     elite_gold:   number;
   };
+  eventPostPoints: number;
 }
 
 // ── Users ─────────────────────────────────────────────────────────────────────

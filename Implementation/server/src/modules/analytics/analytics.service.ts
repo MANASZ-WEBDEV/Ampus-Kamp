@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { Credential }   from '@/models/credential.model';
+import { Event }        from '@/models/event.model';
 import { Dept }         from '@/models/dept.model';
 import { getSetting }   from '@/models/setting.model';
 import { ForbiddenError } from '@/shared/errors';
@@ -17,7 +18,9 @@ export interface DeptRankRow {
   totalCredentials:         number;
   participationRate:        number;   // uniqueStudents / strength * 100
   perHundred:               number;   // totalCredentials / strength * 100
-  weightedPointsPerHundred: number;   // Σ(tierPoints[tier] * count) / strength * 100
+  weightedPointsPerHundred: number;   // (Σ(tierPoints[tier] * count) + publishedEvents * eventPostPoints) / strength * 100
+  publishedEvents:          number;
+  eventPoints:              number;
 }
 
 interface TierCount { tier: string; count: number }
@@ -86,6 +89,42 @@ async function computeWeightedPoints(
     pointsMap.set(deptId, (pointsMap.get(deptId) ?? 0) + (pts / strength * 100));
   }
   return pointsMap;
+}
+
+async function computeDeptEventCounts(
+  deptIds: string[],
+  year: number,
+): Promise<Map<string, number>> {
+  const start = new Date(Date.UTC(year, 0, 1));
+  const end   = new Date(Date.UTC(year + 1, 0, 1));
+  const deptOids = deptIds.map(id => new mongoose.Types.ObjectId(id));
+
+  const raw = await Event.aggregate<{ _id: mongoose.Types.ObjectId; count: number }>([
+    {
+      $match: {
+        deletedAt: { $exists: false },
+        status:    { $in: ['published', 'registration_closed', 'concluded'] },
+        createdAt: { $gte: start, $lt: end },
+      },
+    },
+    {
+      $lookup: {
+        from:         'users',
+        localField:   'postedBy',
+        foreignField: '_id',
+        as:           'poster',
+      },
+    },
+    { $unwind: '$poster' },
+    { $match: { 'poster.department': { $in: deptOids } } },
+    { $group: { _id: '$poster.department', count: { $sum: 1 } } },
+  ]);
+
+  const map = new Map<string, number>();
+  for (const row of raw) {
+    map.set(row._id.toString(), row.count);
+  }
+  return map;
 }
 
 // ── CSV helper ────────────────────────────────────────────────────────────────
@@ -179,24 +218,37 @@ export async function getDepartmentRanking(
     ]);
 
     // ── Weighted points (JS post-processing) ──────────────────────────────────
-    const tierPoints = await getSetting<Record<string, number>>(
-      'tierPoints',
-      { pass: 1, elite: 2, elite_silver: 3, elite_gold: 4 },
-    );
+    const [tierPoints, eventPostPoints] = await Promise.all([
+      getSetting<Record<string, number>>(
+        'tierPoints',
+        { pass: 1, elite: 2, elite_silver: 3, elite_gold: 4 },
+      ),
+      getSetting<number>('eventPostPoints', 1),
+    ]);
 
     const strengthMap = new Map(pipeline.map(r => [r.department.id, r.studentStrength]));
     const deptIds     = pipeline.map(r => r.department.id);
-    const wpMap       = await computeWeightedPoints(deptIds, year, strengthMap, tierPoints);
+    const [wpMap, eventCountMap] = await Promise.all([
+      computeWeightedPoints(deptIds, year, strengthMap, tierPoints),
+      computeDeptEventCounts(deptIds, year),
+    ]);
 
-    rows = pipeline.map(r => ({
-      department:               r.department,
-      studentStrength:          r.studentStrength,
-      uniqueStudents:           r.uniqueStudents,
-      totalCredentials:         r.totalCredentials,
-      participationRate:        r.participationRate,
-      perHundred:               r.perHundred,
-      weightedPointsPerHundred: wpMap.get(r.department.id) ?? 0,
-    }));
+    rows = pipeline.map(r => {
+      const publishedEvents = eventCountMap.get(r.department.id) ?? 0;
+      const eventPoints     = publishedEvents * eventPostPoints;
+      const eventPtsPer100  = r.studentStrength > 0 ? (eventPoints / r.studentStrength) * 100 : 0;
+      return {
+        department:               r.department,
+        studentStrength:          r.studentStrength,
+        uniqueStudents:           r.uniqueStudents,
+        totalCredentials:         r.totalCredentials,
+        participationRate:        r.participationRate,
+        perHundred:               r.perHundred,
+        weightedPointsPerHundred: (wpMap.get(r.department.id) ?? 0) + eventPtsPer100,
+        publishedEvents,
+        eventPoints,
+      };
+    });
 
     setCache(cacheKey, rows, CACHE_TTL);
   }
@@ -333,6 +385,52 @@ export async function getInstituteSummary(
 
   setCache(cacheKey, result, CACHE_TTL);
   return result;
+}
+
+// ── getMyPoints ───────────────────────────────────────────────────────────────
+
+export interface UserPointsSummary {
+  credentialPoints:     number;
+  eventPoints:          number;
+  totalPoints:          number;
+  verifiedCount:        number;
+  publishedEventsCount: number;
+}
+
+export async function getMyPoints(user: AuthUser): Promise<UserPointsSummary> {
+  const userOid = new mongoose.Types.ObjectId(user.id);
+  const [tierPoints, eventPostPoints, credTiers, publishedEventsCount] = await Promise.all([
+    getSetting<Record<string, number>>(
+      'tierPoints',
+      { pass: 1, elite: 2, elite_silver: 3, elite_gold: 4 },
+    ),
+    getSetting<number>('eventPostPoints', 1),
+    Credential.aggregate<{ _id: string; count: number }>([
+      { $match: { studentId: userOid, 'verification.status': 'verified' } },
+      { $group: { _id: '$tier', count: { $sum: 1 } } },
+    ]),
+    Event.countDocuments({
+      postedBy:  userOid,
+      deletedAt: { $exists: false },
+      status:    { $in: ['published', 'registration_closed', 'concluded'] },
+    }),
+  ]);
+
+  let verifiedCount = 0;
+  let credentialPoints = 0;
+  for (const row of credTiers) {
+    verifiedCount += row.count;
+    credentialPoints += (tierPoints[row._id] ?? 0) * row.count;
+  }
+
+  const eventPoints = publishedEventsCount * eventPostPoints;
+  return {
+    credentialPoints,
+    eventPoints,
+    totalPoints: credentialPoints + eventPoints,
+    verifiedCount,
+    publishedEventsCount,
+  };
 }
 
 // ── exportRankingCsv ──────────────────────────────────────────────────────────

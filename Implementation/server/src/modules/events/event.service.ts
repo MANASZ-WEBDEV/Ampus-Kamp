@@ -18,6 +18,7 @@ import { Notification }            from '@/models/notification.model';
 import { buildEmailPayload }       from '@/modules/notifications/notification.service';
 import { sendNotificationEmail }   from '@/services/email.service';
 import { invalidateAllHomeCaches } from '@/modules/home/home.service';
+import { invalidateCachePrefix } from '@/shared/cache';
 
 // ── In-memory cache ──────────────────────────────────────────────────────────
 // 60-second TTL on feed queries; invalidated on publish/close/delete.
@@ -491,6 +492,7 @@ export async function updateEvent(
   if (!updated) throw new NotFoundError('Event not found.');
 
   invalidateFeedCache();
+  invalidateCachePrefix('analytics:');
 
   const isOwner = updated.postedBy._id.toString() === actor.id;
   return {
@@ -537,6 +539,7 @@ export async function publishEvent(actor: AuthUser, id: string): Promise<EventDe
   if (!updated) throw new NotFoundError('Event not found.');
 
   invalidateFeedCache();
+  invalidateCachePrefix('analytics:');
 
   // Async fan-out — notify all active students (non-blocking).
   // Eligibility scoping is a feed concern, not a notification concern.
@@ -645,6 +648,7 @@ export async function closeEvent(actor: AuthUser, id: string): Promise<EventDeta
   if (!updated) throw new NotFoundError('Event not found.');
 
   invalidateFeedCache();
+  invalidateCachePrefix('analytics:');
 
   return {
     ...toEventCard(
@@ -688,6 +692,7 @@ export async function archiveEvent(actor: AuthUser, id: string): Promise<EventDe
   if (!updated) throw new NotFoundError('Event not found.');
 
   invalidateFeedCache();
+  invalidateCachePrefix('analytics:');
 
   return {
     ...toEventCard(
@@ -714,6 +719,7 @@ export async function deleteEvent(actor: AuthUser, id: string): Promise<void> {
   await Event.findByIdAndUpdate(id, { $set: { deletedAt: new Date() } });
 
   invalidateFeedCache();
+  invalidateCachePrefix('analytics:');
 }
 
 // ── POST /api/v1/events/:id/bookmark ─────────────────────────────────────────
@@ -777,6 +783,7 @@ export async function closeExpiredEvents(): Promise<number> {
 
   if (result.modifiedCount > 0) {
     invalidateFeedCache();
+  invalidateCachePrefix('analytics:');
   }
 
   return result.modifiedCount;
@@ -800,6 +807,7 @@ export async function concludeExpiredEvents(): Promise<number> {
 
   if (result.modifiedCount > 0) {
     invalidateFeedCache();
+  invalidateCachePrefix('analytics:');
   }
 
   return result.modifiedCount;
@@ -822,6 +830,7 @@ export async function autoArchiveOldEvents(): Promise<number> {
 
   if (result.modifiedCount > 0) {
     invalidateFeedCache();
+  invalidateCachePrefix('analytics:');
   }
 
   return result.modifiedCount;
@@ -839,4 +848,5 @@ export async function setRawMessage(
     $set: { rawMessage, extraction },
   });
   invalidateFeedCache();
+  invalidateCachePrefix('analytics:');
 }

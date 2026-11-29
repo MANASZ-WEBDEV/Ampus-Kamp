@@ -24,6 +24,10 @@ const KEY_MAP: Record<
     key:     'tierPoints',
     default: { pass: 1, elite: 2, elite_silver: 3, elite_gold: 4 },
   },
+  eventPostPoints: {
+    key:     'eventPostPoints',
+    default: 1,
+  },
 };
 
 // ── getAllSettings ─────────────────────────────────────────────────────────────
