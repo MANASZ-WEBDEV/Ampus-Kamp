@@ -16,7 +16,7 @@ interface AuthContextValue {
   user: MeProfile | null;
   isLoading: boolean;
   isLoggedIn: boolean;
-  login: (body: { enrollmentNo: string; password: string }) => Promise<void>;
+  login: (body: { enrollmentNo: string; password: string; portal?: 'student' | 'faculty' }) => Promise<void>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
 }
@@ -46,7 +46,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [refreshUser]);
 
   const login = useCallback(
-    async (body: { enrollmentNo: string; password: string }) => {
+    async (body: { enrollmentNo: string; password: string; portal?: 'student' | 'faculty' }) => {
       const { user: me } = await authApi.login(body);
       // Merge with full profile (login returns partial)
       const fullProfile = await authApi.getMe();

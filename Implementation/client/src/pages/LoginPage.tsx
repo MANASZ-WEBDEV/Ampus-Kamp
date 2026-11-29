@@ -11,7 +11,7 @@ const OTP_LENGTH = 6;
 const OTP_TTL_SECONDS = 600;
 
 function isValidEnrollmentPattern(value: string): boolean {
-  return /^[A-Z0-9]{3,}[-A-Z0-9]*$/.test(value.toUpperCase());
+  return /^0827[A-Z]{2,4}\d{2}\d{3,5}$/.test(value.trim().toUpperCase());
 }
 
 function getPasswordStrength(pw: string): { width: string; label: string; colorClass: string } {
@@ -45,7 +45,7 @@ export default function LoginPage() {
 
   const isFaculty   = role === 'faculty';
   const strength    = getPasswordStrength(form.password);
-  const showPattern = isValidEnrollmentPattern(form.enrollmentNo) && form.enrollmentNo.length >= 4;
+  const showPattern = !isFaculty && isValidEnrollmentPattern(form.enrollmentNo);
 
   useEffect(() => {
     if (!showOtp || secondsLeft <= 0) return;
@@ -60,7 +60,7 @@ export default function LoginPage() {
     setError('');
     setLoading(true);
     try {
-      await login({ enrollmentNo: form.enrollmentNo, password: form.password });
+      await login({ enrollmentNo: form.enrollmentNo, password: form.password, portal: role });
       navigate('/', { replace: true });
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Something went wrong. Please try again.');
@@ -111,7 +111,7 @@ export default function LoginPage() {
     setOtpLoading(true);
     try {
       await authApi.verifyOtp({ userId: otpUserId, code });
-      await login({ enrollmentNo: form.enrollmentNo, password: form.password });
+      await login({ enrollmentNo: form.enrollmentNo, password: form.password, portal: role });
       navigate('/', { replace: true });
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Verification failed. Try again.');

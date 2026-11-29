@@ -207,6 +207,14 @@ export async function login(body: LoginBody) {
     throw new UnauthorizedError('Incorrect enrollment number or password.');
   }
 
+  // Enforce portal tab match when client specifies portal ('student' | 'faculty')
+  if (body.portal === 'student' && user.role !== 'student') {
+    throw new ForbiddenError('Please switch to the Staff tab to sign in with a faculty, HOD, or admin account.');
+  }
+  if (body.portal === 'faculty' && user.role === 'student') {
+    throw new ForbiddenError('Please switch to the Student Portal tab to sign in with a student account.');
+  }
+
   // Update login timestamps
   const now = new Date();
   const update: Record<string, Date> = { lastLoginAt: now };

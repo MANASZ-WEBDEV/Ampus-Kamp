@@ -35,6 +35,7 @@ export type VerifyOtpBody = z.infer<typeof verifyOtpSchema>;
 export const loginSchema = z.object({
   enrollmentNo: z.string().min(4).max(20).trim().toUpperCase(),
   password: z.string().min(1),
+  portal: z.enum(['student', 'faculty']).optional(),
 });
 
 export type LoginBody = z.infer<typeof loginSchema>;

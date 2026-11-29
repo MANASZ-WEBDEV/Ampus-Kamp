@@ -65,6 +65,7 @@ export async function verifyOtp(body: {
 export async function login(body: {
   enrollmentNo: string;
   password: string;
+  portal?: 'student' | 'faculty';
 }): Promise<{ token: string; user: AuthUser }> {
   const res = await apiClient.post<{ data: { token: string; user: AuthUser } }>(
     '/auth/login',
