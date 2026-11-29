@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { useEvent }    from '../hooks/useEvent';
 import { useArchiveEvent } from '../hooks/useArchiveEvent';
-import { useBookmark } from '../hooks/useBookmark';
 import { useAuth }     from '@/features/auth/context/AuthContext';
 import { AppBar }     from '@/components/layout/AppBar';
 import { BottomNav }  from '@/components/layout/BottomNav';
@@ -74,10 +73,6 @@ export default function EventDetailPage() {
   const { user } = useAuth();
 
   const { data: event, isLoading, isError } = useEvent(id!);
-  const { isBookmarked, toggle: toggleBookmark, isPending: isBookmarking } = useBookmark(
-    id!,
-    event?.isBookmarked ?? false,
-  );
 
   // F-6: Registration
   const { data: myReg }        = useMyRegistration(id!);
@@ -273,21 +268,6 @@ export default function EventDetailPage() {
           </nav>
 
           <div className="flex items-center gap-2 self-start md:self-auto">
-            <button
-              id="detail-bookmark-btn"
-              onClick={() => toggleBookmark()}
-              disabled={isBookmarking}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-lowest shadow-sm hover:shadow-md text-on-surface text-sm transition-all disabled:opacity-50"
-            >
-              <span
-                className="material-symbols-outlined text-[18px] text-secondary"
-                style={isBookmarked ? { fontVariationSettings: "'FILL' 1" } : {}}
-              >
-                bookmark
-              </span>
-              {isBookmarked ? 'Saved' : 'Save'}
-            </button>
-
             <button
               id="detail-share-btn"
               onClick={handleShare}
@@ -725,20 +705,6 @@ export default function EventDetailPage() {
 
       {/* ── Mobile sticky CTA ────────────────────────────────────────────── */}
       <div className="fixed bottom-16 left-0 right-0 z-40 lg:hidden bg-surface-container-lowest/95 backdrop-blur-md px-4 py-3 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] flex items-center gap-3">
-        <button
-          onClick={() => toggleBookmark()}
-          disabled={isBookmarking}
-          aria-label={isBookmarked ? 'Remove bookmark' : 'Save event'}
-          className="h-12 w-12 rounded-lg bg-surface-container flex items-center justify-center text-on-surface hover:text-primary transition-colors shrink-0 active:scale-95 disabled:opacity-50"
-        >
-          <span
-            className="material-symbols-outlined text-[22px]"
-            style={isBookmarked ? { fontVariationSettings: "'FILL' 1", color: 'var(--color-primary)' } : {}}
-          >
-            {isBookmarked ? 'bookmark' : 'bookmark_border'}
-          </span>
-        </button>
-
         {!isFaculty ? (
           <button
             id="mobile-register-btn"

@@ -1,5 +1,4 @@
 import { useNavigate } from 'react-router-dom';
-import { useBookmark } from '../hooks/useBookmark';
 import { useAuth } from '@/features/auth/context/AuthContext';
 import { DeadlineCountdown } from './EventStatusBadge';
 import type { EventCard } from '../types';
@@ -55,7 +54,6 @@ interface EventCardProps { event: EventCard }
 export function EventCardComponent({ event }: EventCardProps) {
   const navigate = useNavigate();
   const { user }  = useAuth();
-  const { isBookmarked, toggle, isPending } = useBookmark(event.id, event.isBookmarked);
 
   const isFaculty = user?.role === 'faculty' || user?.role === 'dept_head' || user?.role === 'admin';
   const isClosed  = event.status === 'registration_closed' || event.status === 'concluded' || event.status === 'archived';
@@ -97,22 +95,6 @@ export function EventCardComponent({ event }: EventCardProps) {
             </span>
           </div>
 
-          {/* Bookmark — top right */}
-          <button
-            id={`bookmark-${event.id}`}
-            onClick={e => { e.stopPropagation(); toggle(); }}
-            disabled={isPending}
-            aria-label={isBookmarked ? 'Remove bookmark' : 'Bookmark event'}
-            className="absolute top-2 right-2 z-10 w-8 h-8 rounded-full bg-black/40 backdrop-blur-md text-white flex items-center justify-center active:scale-90 transition-transform disabled:opacity-50"
-          >
-            <span
-              className="material-symbols-outlined text-[18px] transition-all"
-              style={isBookmarked ? { fontVariationSettings: "'FILL' 1" } : {}}
-            >
-              {isBookmarked ? 'bookmark' : 'bookmark_border'}
-            </span>
-          </button>
-
           {/* Deadline pill — bottom left */}
           <div className="absolute bottom-2.5 left-2.5 z-10">
             <DeadlineCountdown deadline={event.deadline} status={event.status} />
@@ -147,20 +129,6 @@ export function EventCardComponent({ event }: EventCardProps) {
                 </span>
               )}
             </div>
-            <button
-              id={`bookmark-${event.id}`}
-              onClick={e => { e.stopPropagation(); toggle(); }}
-              disabled={isPending}
-              aria-label={isBookmarked ? 'Remove bookmark' : 'Bookmark'}
-              className="text-outline hover:text-primary transition-colors p-1 shrink-0 disabled:opacity-50"
-            >
-              <span
-                className="material-symbols-outlined text-[20px]"
-                style={isBookmarked ? { fontVariationSettings: "'FILL' 1", color: 'var(--color-primary)' } : {}}
-              >
-                {isBookmarked ? 'bookmark' : 'bookmark_border'}
-              </span>
-            </button>
           </div>
         ) : (
           /* For hero cards — show verified badge inline if present */
