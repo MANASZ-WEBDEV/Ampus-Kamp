@@ -20,7 +20,18 @@ export type NotifPayload =
   | { type: 'deadline';          eventId: string; eventTitle: string; hoursLeft: 48 | 4 }
   | { type: 'link_received';     linkId:  string; fromName:   string }
   | { type: 'link_update';       linkId:  string; status: 'accepted' | 'declined' }
-  | { type: 'credential_update'; credId:  string; status: 'verified' | 'rejected'; courseName?: string }
+  | {
+      type:          'credential_update';
+      credId:        string;
+      status:        'verified' | 'rejected';
+      courseName?:   string;
+      issuer?:       string;
+      verifierName?: string;
+      tierLabel?:    string;
+      pointsEarned?: number;
+      totalPoints?:  number;
+      reason?:       string;
+    }
   | { type: 'link_expiring';     linkId:  string }
   | { type: 'team_invite';       regId: string; eventId: string; eventTitle: string; teamName: string; leaderName: string }
   | { type: 'team_member_joined'; regId: string; eventId: string; eventTitle: string; teamName: string; memberName: string };
@@ -72,19 +83,47 @@ export function buildEmailPayload(
     case 'credential_update': {
       const isVerified = payload.status === 'verified';
       const course     = payload.courseName ?? 'your certificate';
+      const certLine   = payload.issuer ? `${course} (${payload.issuer})` : course;
+      const lines: string[] = [`Certificate: ${certLine}`];
+
+      if (isVerified) {
+        if (payload.tierLabel) {
+          lines.push(
+            payload.pointsEarned !== undefined
+              ? `Awarded Tier: ${payload.tierLabel} (+${payload.pointsEarned} pts)`
+              : `Awarded Tier: ${payload.tierLabel}`,
+          );
+        }
+        if (payload.verifierName) {
+          lines.push(`Approved By: ${payload.verifierName}`);
+        }
+        if (payload.totalPoints !== undefined) {
+          lines.push(`Updated Total Points: ${payload.totalPoints} pts`);
+        }
+      } else {
+        if (payload.verifierName) {
+          lines.push(`Reviewed By: ${payload.verifierName}`);
+        }
+        if (payload.reason) {
+          lines.push(`Reviewer Note: "${payload.reason}"`);
+        } else {
+          lines.push('Please review the certificate details and resubmit.');
+        }
+      }
+
       return {
         to:       userEmail,
         name:     userName,
         category: 'Certificate Update',
-        subject:  isVerified ? `Certificate Verified ✓` : `Certificate Needs Attention`,
+        subject:  isVerified
+          ? `Certificate Verified: ${course}`
+          : `Certificate Needs Attention: ${course}`,
         heading:  isVerified
           ? `${course} has been verified`
           : `${course} needs review`,
-        body: isVerified
-          ? 'Your certificate has been successfully verified by a faculty member. It now contributes to your department ranking.'
-          : 'A faculty member has reviewed your certificate and requires more information. Please check your badges page.',
-        ctaUrl:   clientUrl('/badges'),
-        ctaLabel: 'View Badges',
+        body:     lines.join('\n'),
+        ctaUrl:   clientUrl('/profile'),
+        ctaLabel: 'View Profile & Points',
       };
     }
 

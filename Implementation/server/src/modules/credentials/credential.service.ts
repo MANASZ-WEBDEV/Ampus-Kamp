@@ -2,12 +2,15 @@ import mongoose from 'mongoose';
 import fs from 'fs';
 import { invalidateCachePrefix }    from '@/shared/cache';
 import { Credential }               from '@/models/credential.model';
+import { Course }                   from '@/models/course.model';
+import { User }                     from '@/models/user.model';
 import { AuditLog }                 from '@/models/auditLog.model';
 import { getSetting }               from '@/models/setting.model';
 import { sha256 }                   from '@/shared/utils/hash';
 import { uploadProofToStorage }     from '@/shared/upload';
 import { runQrPipeline }            from './qr-verify.service';
 import { sendNotification }         from '@/modules/notifications/notification.service';
+import { getMyPoints }              from '@/modules/analytics/analytics.service';
 import {
   AppError,
   ConflictError,
@@ -328,12 +331,42 @@ export async function verifyCredential(
     },
   });
 
-  // Notify student — fire-and-forget (never blocks the faculty response)
-  void sendNotification(cred.studentId.toString(), {
-    type:   'credential_update',
-    credId: cred._id.toString(),
-    status: body.verdict,
-  });
+  // Notify student with course, verifier, tier points, and updated total — fire-and-forget
+  const TIER_LABELS: Record<string, string> = {
+    pass:         'Pass',
+    elite:        'Elite',
+    elite_silver: 'Elite + Silver',
+    elite_gold:   'Elite + Gold',
+  };
+
+  void (async () => {
+    const [courseDoc, verifierDoc, tierPoints, ptsSummary] = await Promise.all([
+      cred.courseId ? Course.findById(cred.courseId).select('name').lean() : null,
+      User.findById(user.id).select('name').lean(),
+      getSetting<Record<string, number>>('tierPoints', { pass: 1, elite: 2, elite_silver: 3, elite_gold: 4 }),
+      body.verdict === 'verified'
+        ? getMyPoints({
+            id:         cred.studentId.toString(),
+            role:       'student',
+            department: cred.department.toString(),
+          } as AuthUser)
+        : null,
+    ]);
+
+    const courseName = courseDoc?.name ?? cred.otherCourseName ?? cred.issuer;
+    sendNotification(cred.studentId.toString(), {
+      type:         'credential_update',
+      credId:       cred._id.toString(),
+      status:       body.verdict,
+      courseName,
+      issuer:       cred.issuer,
+      verifierName: verifierDoc?.name ?? 'Faculty',
+      tierLabel:    TIER_LABELS[cred.tier] ?? cred.tier,
+      pointsEarned: body.verdict === 'verified' ? (tierPoints[cred.tier] ?? 0) : undefined,
+      totalPoints:  ptsSummary?.totalPoints,
+      reason:       body.reason,
+    });
+  })();
 
   return cred.toObject();
 }
