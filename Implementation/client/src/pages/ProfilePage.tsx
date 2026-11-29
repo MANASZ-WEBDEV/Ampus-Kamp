@@ -11,6 +11,7 @@ import { getMyEvents } from '@/features/events/api/events.api';
 import { EVENTS_QUERY_KEY } from '@/features/events/hooks/useEvents';
 import { EventTypeBadge } from '@/features/events/components/EventStatusBadge';
 import type { EventCard, EventFeedPage, EventStatus } from '@/features/events/types';
+import { useMyPoints } from '@/features/analytics/hooks/useAnalytics';
 import { AppBar } from '@/components/layout/AppBar';
 import { BottomNav } from '@/components/layout/BottomNav';
 
@@ -71,10 +72,11 @@ export default function ProfilePage() {
   const role = profile?.role ?? authUser?.role;
   const isFaculty = role === 'faculty' || role === 'dept_head' || role === 'admin';
 
+  const { data: myPoints } = useMyPoints();
+
   const { data: credentials = [], isLoading: credsLoading } = useQuery<Credential[]>({
     queryKey: credentialKeys.mine(),
     queryFn: credentialsApi.getMyCredentials,
-    enabled: !isFaculty,
     staleTime: 15_000,
   });
 
@@ -389,7 +391,7 @@ export default function ProfilePage() {
           return (
             <div className="mt-4 flex flex-col gap-5">
               {/* Faculty KPI Strip */}
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div className="bg-surface-container-lowest rounded-xl p-4 shadow-sm flex items-center gap-3">
                   <span className="material-symbols-outlined text-[28px] text-primary">event_note</span>
                   <div>
@@ -415,6 +417,17 @@ export default function ProfilePage() {
                     <div className="text-xs text-on-surface-variant mt-0.5">pending reviews</div>
                   </div>
                 </button>
+                <div className="bg-surface-container-lowest rounded-xl p-4 shadow-sm flex items-center gap-3">
+                  <span className="material-symbols-outlined text-[28px] text-secondary">workspace_premium</span>
+                  <div>
+                    <div className="text-2xl font-bold text-on-surface leading-none">{myPoints?.totalPoints ?? 0}</div>
+                    <div className="text-xs text-on-surface-variant mt-0.5">
+                      {myPoints
+                        ? `${myPoints.eventPoints} evt + ${myPoints.credentialPoints} cert pts`
+                        : 'total points'}
+                    </div>
+                  </div>
+                </div>
               </div>
 
               {/* Post New Event Card */}
@@ -542,7 +555,7 @@ export default function ProfilePage() {
             KPI STRIP  (students only)
         ═══════════════════════════════════════════════════════════════ */}
         {!isFaculty && (
-          <div className="mt-4 grid grid-cols-3 gap-3">
+          <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
             {[
               {
                 label: 'Verified',
@@ -565,6 +578,13 @@ export default function ProfilePage() {
                 icon: 'error',
                 iconCls: 'text-error',
               },
+              {
+                label: 'Total Points',
+                value: myPoints?.totalPoints ?? 0,
+                sub: 'activity pts',
+                icon: 'workspace_premium',
+                iconCls: 'text-primary',
+              },
             ].map(k => (
               <div
                 key={k.label}
@@ -581,9 +601,9 @@ export default function ProfilePage() {
         )}
 
         {/* ═══════════════════════════════════════════════════════════════
-            CREDENTIALS  (students only)
+            CREDENTIALS & ACHIEVEMENTS  (all roles)
         ═══════════════════════════════════════════════════════════════ */}
-        {!isFaculty && (
+        {(
           <div className="mt-6 flex flex-col gap-4">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">

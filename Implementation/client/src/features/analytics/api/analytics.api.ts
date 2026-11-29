@@ -8,6 +8,21 @@ import type {
 
 const BASE = '/analytics';
 
+// ── My points ─────────────────────────────────────────────────────────────────
+
+export interface UserPointsSummary {
+  credentialPoints:     number;
+  eventPoints:          number;
+  totalPoints:          number;
+  verifiedCount:        number;
+  publishedEventsCount: number;
+}
+
+export async function getMyPoints(): Promise<UserPointsSummary> {
+  const res = await apiClient.get<{ data: UserPointsSummary }>(`${BASE}/me`);
+  return res.data.data;
+}
+
 // ── Ranking ───────────────────────────────────────────────────────────────────
 
 export async function getRanking(

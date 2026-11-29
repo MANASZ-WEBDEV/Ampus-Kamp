@@ -1,10 +1,11 @@
 import { useQuery, useMutation } from '@tanstack/react-query';
-import { getRanking, getBreakdown, getSummary, exportCsv } from '../api/analytics.api';
+import { getRanking, getBreakdown, getSummary, getMyPoints, exportCsv } from '../api/analytics.api';
 import type { AnalyticsMetric } from '../types';
 
 // ── Cache key factory ─────────────────────────────────────────────────────────
 
 export const analyticsKeys = {
+  me:        ()                                        => ['analytics', 'me'] as const,
   ranking:   (year: number, metric: AnalyticsMetric) =>
     ['analytics', 'ranking', year, metric] as const,
   breakdown: (deptId: string, year: number) =>
@@ -14,6 +15,16 @@ export const analyticsKeys = {
 };
 
 const STALE_MS = 5 * 60 * 1_000; // 5 min — mirrors server node-cache TTL
+
+// ── useMyPoints ───────────────────────────────────────────────────────────────
+
+export function useMyPoints() {
+  return useQuery({
+    queryKey: analyticsKeys.me(),
+    queryFn:  getMyPoints,
+    staleTime: 30_000,
+  });
+}
 
 // ── useRanking ────────────────────────────────────────────────────────────────
 

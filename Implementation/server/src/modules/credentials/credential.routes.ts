@@ -11,11 +11,13 @@ export const credentialsRouter = Router();
 
 // ── IMPORTANT: specific paths BEFORE /:id to avoid route collision ─────────────
 
+const ALL_ROLES = ['student', 'faculty', 'dept_head', 'admin'] as const;
+
 // GET /api/v1/credentials/me — own credentials (newest first)
 credentialsRouter.get(
   '/me',
   requireAuth,
-  requireRole(['student']),
+  requireRole([...ALL_ROLES]),
   ctrl.getMyCredentials,
 );
 
@@ -39,7 +41,7 @@ credentialsRouter.get(
 credentialsRouter.post(
   '/extract',
   requireAuth,
-  requireRole(['student']),
+  requireRole([...ALL_ROLES]),
   singleProofUpload,
   ctrl.extractCredential,
 );
@@ -49,16 +51,16 @@ credentialsRouter.post(
 credentialsRouter.post(
   '/',
   requireAuth,
-  requireRole(['student']),
+  requireRole([...ALL_ROLES]),
   singleProofUpload,    // multer parses multipart; writes file to disk
   ctrl.createCredential,
 );
 
-// PATCH /api/v1/credentials/:id — edit pending (student)
+// PATCH /api/v1/credentials/:id — edit pending (owner)
 credentialsRouter.patch(
   '/:id',
   requireAuth,
-  requireRole(['student']),
+  requireRole([...ALL_ROLES]),
   validate(editCredentialSchema),
   ctrl.editCredential,
 );

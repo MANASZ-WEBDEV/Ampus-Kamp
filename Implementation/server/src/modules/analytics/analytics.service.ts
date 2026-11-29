@@ -103,7 +103,7 @@ async function computeDeptEventCounts(
     {
       $match: {
         deletedAt: { $exists: false },
-        status:    { $in: ['published', 'registration_closed', 'concluded'] },
+        status:    { $in: ['published', 'registration_closed', 'concluded', 'archived'] },
         createdAt: { $gte: start, $lt: end },
       },
     },
@@ -412,7 +412,7 @@ export async function getMyPoints(user: AuthUser): Promise<UserPointsSummary> {
     Event.countDocuments({
       postedBy:  userOid,
       deletedAt: { $exists: false },
-      status:    { $in: ['published', 'registration_closed', 'concluded'] },
+      status:    { $in: ['published', 'registration_closed', 'concluded', 'archived'] },
     }),
   ]);
 
