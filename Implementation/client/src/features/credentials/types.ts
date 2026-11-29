@@ -89,6 +89,7 @@ export interface EditCredentialInput {
 
 export interface VerifyCredentialInput {
   verdict: 'verified' | 'rejected';
+  tier?: CredTier;
   reason?: string;
 }
 

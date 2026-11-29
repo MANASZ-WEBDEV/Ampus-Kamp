@@ -95,9 +95,10 @@ export async function uploadProofToStorage(file: Express.Multer.File): Promise<s
     api_secret: decodeURIComponent(parsed.password),
   });
 
+  const isPdf = file.mimetype === 'application/pdf';
   const res = await cloudinary.uploader.upload(file.path, {
-    folder: 'ampus/proofs',
-    resource_type: 'auto',
+    folder:        'ampus/proofs',
+    resource_type: isPdf ? 'raw' : 'auto',
   });
   fs.unlink(file.path, () => {});
   return res.secure_url;

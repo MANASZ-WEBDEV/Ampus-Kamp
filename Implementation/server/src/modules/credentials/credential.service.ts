@@ -300,6 +300,7 @@ export async function verifyCredential(
   cred.verification.status     = body.verdict;
   cred.verification.verifiedBy = new mongoose.Types.ObjectId(user.id);
   cred.verification.verifiedAt = new Date();
+  if (body.verdict === 'verified' && body.tier) cred.tier = body.tier;
   if (body.reason) cred.verification.reason = body.reason;
 
   await cred.save();

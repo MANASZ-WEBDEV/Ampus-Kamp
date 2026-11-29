@@ -39,6 +39,7 @@ export const editCredentialSchema = z.object({
 
 export const verifyCredentialSchema = z.object({
   verdict: z.enum(['verified', 'rejected']),
+  tier:    z.enum(['pass', 'elite', 'elite_silver', 'elite_gold']).optional(),
   reason:  z.string().trim().max(500).optional(),
 }).refine(
   (data) => data.verdict === 'verified' || !!data.reason,

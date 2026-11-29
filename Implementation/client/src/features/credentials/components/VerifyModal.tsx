@@ -1,6 +1,13 @@
 import { useState } from 'react';
 import { useVerifyCredential } from '../hooks/useCredentials';
-import type { Credential, Participation } from '../types';
+import type { Credential, CredTier, Participation } from '../types';
+
+const TIER_CHOICES: { value: CredTier; label: string; pts: string }[] = [
+  { value: 'pass',         label: 'Pass',           pts: '+1 Pt' },
+  { value: 'elite',        label: 'Elite',          pts: '+2 Pts' },
+  { value: 'elite_silver', label: 'Elite + Silver', pts: '+3 Pts' },
+  { value: 'elite_gold',   label: 'Elite + Gold',   pts: '+4 Pts' },
+];
 
 // ── Rejection reasons ────────────────────────────────────────────────────────
 
@@ -40,6 +47,9 @@ export function VerifyModal({ item, type, onClose, onVerify }: Props) {
 
   const isCredential = type === 'credential';
   const cred = item as Credential;
+  const [verifiedTier, setVerifiedTier] = useState<CredTier>(
+    isCredential ? cred.tier : 'pass',
+  );
   const studentName =
     isCredential && cred.studentId && typeof cred.studentId === 'object'
       ? `${cred.studentId.name}${cred.studentId.enrollmentNo ? ` · ${cred.studentId.enrollmentNo}` : ''}`
@@ -73,7 +83,11 @@ export function VerifyModal({ item, type, onClose, onVerify }: Props) {
       } else {
         await verifyCredentialMutate({
           id: item._id,
-          input: { verdict, reason: needsReason ? finalReason : undefined },
+          input: {
+            verdict,
+            tier:   verdict === 'verified' ? verifiedTier : undefined,
+            reason: needsReason ? finalReason : undefined,
+          },
         });
       }
       onClose();
@@ -171,6 +185,42 @@ export function VerifyModal({ item, type, onClose, onVerify }: Props) {
                 {cred.verification.evidence}
               </pre>
             </details>
+          )}
+
+          {/* Cross-verify Tier & Points (credentials only) */}
+          {isCredential && (
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
+                  Cross-Verify Certificate Tier &amp; Points *
+                </p>
+                <span className="text-[11px] text-on-surface-variant">
+                  Claimed: <strong className="capitalize text-on-surface">{cred.tier.replace('_', ' ')}</strong>
+                </span>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {TIER_CHOICES.map(opt => {
+                  const selected = verifiedTier === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => setVerifiedTier(opt.value)}
+                      className={`px-3 py-2.5 rounded-xl border-2 text-left transition-all ${
+                        selected
+                          ? 'border-primary bg-primary/10 text-primary'
+                          : 'border-outline-variant/30 hover:border-primary/40 text-on-surface'
+                      }`}
+                    >
+                      <div className="text-xs font-bold leading-tight">{opt.label}</div>
+                      <div className={`text-[11px] font-semibold mt-0.5 ${selected ? 'text-primary' : 'text-on-surface-variant'}`}>
+                        {opt.pts}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           )}
 
           {/* Verdict selector */}
