@@ -40,6 +40,22 @@ export function VerifyModal({ item, type, onClose, onVerify }: Props) {
 
   const isCredential = type === 'credential';
   const cred = item as Credential;
+  const studentName =
+    isCredential && cred.studentId && typeof cred.studentId === 'object'
+      ? `${cred.studentId.name}${cred.studentId.enrollmentNo ? ` · ${cred.studentId.enrollmentNo}` : ''}`
+      : null;
+  const courseName = isCredential
+    ? (typeof cred.courseId === 'object' && cred.courseId?.name) || cred.otherCourseName || cred.issuer
+    : '';
+  const proofHref = (() => {
+    if (/^https?:\/\//i.test(item.proofUrl)) return item.proofUrl;
+    const apiBase = import.meta.env.VITE_API_URL as string | undefined;
+    if (apiBase && /^https?:\/\//i.test(apiBase)) {
+      const origin = new URL(apiBase).origin;
+      return `${origin}${item.proofUrl.startsWith('/') ? item.proofUrl : `/${item.proofUrl}`}`;
+    }
+    return item.proofUrl;
+  })();
 
   const needsReason   = verdict === 'rejected';
   const finalReason   = reasonPreset === 'Other (see notes below)'
@@ -120,16 +136,17 @@ export function VerifyModal({ item, type, onClose, onVerify }: Props) {
                     style={{ fontVariationSettings: "'FILL' 1" }}>school</span>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold text-on-surface truncate">
-                  {cred.otherCourseName ?? cred.issuer}
+                  {studentName ?? courseName}
                 </p>
-                <p className="text-xs text-on-surface-variant">
+                <p className="text-xs text-on-surface-variant truncate">
+                  {studentName ? `${courseName} · ` : ''}
                   ID: <span className="font-mono">{cred.certificateId}</span>
                   {' · '}
                   <span className="capitalize">{cred.tier.replace('_', ' ')}</span>
                 </p>
               </div>
               <a
-                href={item.proofUrl}
+                href={proofHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="shrink-0 flex items-center gap-1 px-2.5 py-1.5 rounded-xl

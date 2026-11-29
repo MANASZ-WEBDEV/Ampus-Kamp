@@ -2,49 +2,49 @@
 
 export type CredVerifStatus = 'pending' | 'verified' | 'rejected';
 export type CredVerifMethod = 'issuer_qr' | 'faculty' | 'admin';
-export type CredTier        = 'pass' | 'elite' | 'elite_silver' | 'elite_gold';
+export type CredTier = 'pass' | 'elite' | 'elite_silver' | 'elite_gold';
 
 // ── Course ────────────────────────────────────────────────────────────────────
 
 export interface Course {
-  _id:                string;
-  issuer:             string;
-  name:               string;
-  code?:              string;
-  category:           string;
-  language?:          string;
-  aliases:            string[];
+  _id: string;
+  issuer: string;
+  name: string;
+  code?: string;
+  category: string;
+  language?: string;
+  aliases: string[];
   verificationMethod: 'issuer_qr' | 'faculty' | 'manual';
-  active:             boolean;
+  active: boolean;
 }
 
 // ── Credential ────────────────────────────────────────────────────────────────
 
 export interface Verification {
-  status:      CredVerifStatus;
-  method:      CredVerifMethod;
+  status: CredVerifStatus;
+  method: CredVerifMethod;
   verifiedBy?: string | { _id: string; name: string };
   verifiedAt?: string;
-  reason?:     string;
-  evidence?:   string;
+  reason?: string;
+  evidence?: string;
 }
 
 export interface Credential {
-  _id:             string;
-  studentId:       string;
-  department:      string;
-  courseId?:       string | { _id: string; name: string; issuer?: string };
+  _id: string;
+  studentId: string | { _id: string; name: string; enrollmentNo?: string };
+  department: string;
+  courseId?: string | { _id: string; name: string; issuer?: string };
   otherCourseName?: string;
-  issuer:          string;
-  session:         string;
-  year:            number;
-  tier:            CredTier;
-  certificateId:   string;
-  proofUrl:        string;
-  proofHash:       string;
-  verification:    Verification;
-  createdAt:       string;
-  updatedAt:       string;
+  issuer: string;
+  session: string;
+  year: number;
+  tier: CredTier;
+  certificateId: string;
+  proofUrl: string;
+  proofHash: string;
+  verification: Verification;
+  createdAt: string;
+  updatedAt: string;
 }
 
 // ── Participation ─────────────────────────────────────────────────────────────
@@ -52,38 +52,38 @@ export interface Credential {
 export type ParticipationResult = 'winner' | 'runner_up' | 'participant' | 'finisher';
 
 export interface Participation {
-  _id:             string;
-  studentId:       string;
-  eventId:         string;
+  _id: string;
+  studentId: string;
+  eventId: string;
   registrationId?: string;
-  teamName?:       string;
-  members:         Array<{ userId: string; department: string }>;
-  result:          ParticipationResult;
-  resultNote?:     string;
-  proofUrl:        string;
-  proofHash:       string;
-  verification:    Verification;
-  createdAt:       string;
-  updatedAt:       string;
+  teamName?: string;
+  members: Array<{ userId: string; department: string }>;
+  result: ParticipationResult;
+  resultNote?: string;
+  proofUrl: string;
+  proofHash: string;
+  verification: Verification;
+  createdAt: string;
+  updatedAt: string;
 }
 
 // ── Input shapes ──────────────────────────────────────────────────────────────
 
 export interface CreateCredentialInput {
-  courseId?:       string;
+  courseId?: string;
   otherCourseName?: string;
-  issuer:          string;
-  session:         string;
-  year:            number;
-  tier:            CredTier;
-  certificateId:   string;
-  proof:           File;   // the uploaded file
+  issuer: string;
+  session: string;
+  year: number;
+  tier: CredTier;
+  certificateId: string;
+  proof: File;   // the uploaded file
 }
 
 export interface EditCredentialInput {
-  session?:       string;
-  year?:          number;
-  tier?:          CredTier;
+  session?: string;
+  year?: number;
+  tier?: CredTier;
   certificateId?: string;
 }
 
@@ -93,13 +93,13 @@ export interface VerifyCredentialInput {
 }
 
 export interface CreateParticipationInput {
-  eventId:         string;
+  eventId: string;
   registrationId?: string;
-  teamName?:       string;
-  members?:        Array<{ userId: string; department: string }>;
-  result:          ParticipationResult;
-  resultNote?:     string;
-  proof:           File;
+  teamName?: string;
+  members?: Array<{ userId: string; department: string }>;
+  result: ParticipationResult;
+  resultNote?: string;
+  proof: File;
 }
 
 export interface VerifyParticipationInput {

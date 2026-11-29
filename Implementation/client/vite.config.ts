@@ -84,8 +84,12 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      // Proxy /api/* to the Express server in development
+      // Proxy /api/* and /uploads/* to the Express server in development
       '/api': {
+        target: 'http://localhost:5000',
+        changeOrigin: true,
+      },
+      '/uploads': {
         target: 'http://localhost:5000',
         changeOrigin: true,
       },
