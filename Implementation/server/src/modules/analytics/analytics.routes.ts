@@ -1,11 +1,14 @@
 import { Router } from 'express';
 import { requireAuth, requireRole } from '@/shared/middleware';
-import { getRanking, getBreakdown, getSummary, exportCsv, getMePoints, getLeaderboard } from './analytics.controller';
+import { getRanking, getBreakdown, getSummary, exportCsv, getMePoints, getLeaderboard, getTimeseries } from './analytics.controller';
 
 export const analyticsRouter = Router();
 
 // ── GET /analytics/me ─────────────────────────────────────────────────────────
 analyticsRouter.get('/me', requireAuth, getMePoints);
+
+// ── GET /analytics/timeseries ─────────────────────────────────────────────────
+analyticsRouter.get('/timeseries', requireAuth, getTimeseries);
 
 // ── GET /analytics/leaderboard ────────────────────────────────────────────────
 analyticsRouter.get('/leaderboard', requireAuth, getLeaderboard);

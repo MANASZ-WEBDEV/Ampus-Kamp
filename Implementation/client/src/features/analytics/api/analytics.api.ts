@@ -6,6 +6,9 @@ import type {
   InstituteSummary,
   LeaderboardEntry,
   LeaderboardRoleFilter,
+  TimeseriesPoint,
+  TimeseriesRange,
+  TimeseriesScope,
 } from '../types';
 
 const BASE = '/analytics';
@@ -34,6 +37,20 @@ export async function getLeaderboard(
 ): Promise<LeaderboardEntry[]> {
   const res = await apiClient.get<{ data: LeaderboardEntry[] }>(`${BASE}/leaderboard`, {
     params: { year, role, limit },
+  });
+  return res.data.data;
+}
+
+// ── Time-series ───────────────────────────────────────────────────────────────
+
+export async function getTimeseries(params: {
+  range: TimeseriesRange;
+  from?: string;
+  to?:   string;
+  scope?: TimeseriesScope;
+}): Promise<TimeseriesPoint[]> {
+  const res = await apiClient.get<{ data: TimeseriesPoint[] }>(`${BASE}/timeseries`, {
+    params,
   });
   return res.data.data;
 }

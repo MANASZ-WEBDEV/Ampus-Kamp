@@ -5,6 +5,7 @@ import {
   breakdownQuerySchema,
   summaryQuerySchema,
   leaderboardQuerySchema,
+  timeseriesQuerySchema,
 } from './analytics.schema';
 import {
   getDepartmentRanking,
@@ -13,6 +14,7 @@ import {
   exportRankingCsv,
   getMyPoints,
   getContributorLeaderboard,
+  getPointsTimeseries,
 } from './analytics.service';
 import type { AuthUser } from '@/shared/types';
 
@@ -107,6 +109,20 @@ export async function getLeaderboard(
   try {
     const query = leaderboardQuerySchema.parse(req.query);
     const data  = await getContributorLeaderboard(query);
+    res.status(200).json({ data });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function getTimeseries(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const query = timeseriesQuerySchema.parse(req.query);
+    const data  = await getPointsTimeseries(query, req.user as AuthUser);
     res.status(200).json({ data });
   } catch (err) {
     next(err);

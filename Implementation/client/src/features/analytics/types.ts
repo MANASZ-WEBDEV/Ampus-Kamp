@@ -17,7 +17,22 @@ export interface DeptRankRow {
   perHundred:               number;   // totalCredentials / strength * 100
   weightedPointsPerHundred: number;   // (Σ(tierPoints[tier] * count) + eventPoints) / strength * 100
   publishedEvents?:         number;
+  credentialPoints?:        number;
   eventPoints?:             number;
+  totalPoints?:             number;
+}
+
+// ── Time-series ───────────────────────────────────────────────────────────────
+
+export type TimeseriesRange = '7d' | '30d' | '1y' | 'custom';
+export type TimeseriesScope = 'institute' | 'department' | 'me';
+
+export interface TimeseriesPoint {
+  date:             string;
+  label:            string;
+  credentialPoints: number;
+  eventPoints:      number;
+  totalPoints:      number;
 }
 
 // ── Contributor Leaderboard ───────────────────────────────────────────────────

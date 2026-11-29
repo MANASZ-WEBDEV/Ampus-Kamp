@@ -12,6 +12,7 @@ import { EVENTS_QUERY_KEY } from '@/features/events/hooks/useEvents';
 import { EventTypeBadge } from '@/features/events/components/EventStatusBadge';
 import type { EventCard, EventFeedPage, EventStatus } from '@/features/events/types';
 import { useMyPoints } from '@/features/analytics/hooks/useAnalytics';
+import { PointsTrendChart } from '@/features/analytics/components/PointsTrendChart';
 import { AppBar } from '@/components/layout/AppBar';
 import { BottomNav } from '@/components/layout/BottomNav';
 
@@ -599,6 +600,13 @@ export default function ProfilePage() {
             ))}
           </div>
         )}
+
+        {/* ═══════════════════════════════════════════════════════════════
+            MY POINTS OVER TIME
+        ═══════════════════════════════════════════════════════════════ */}
+        <div className="mt-6">
+          <PointsTrendChart scope="me" title="My Points Over Time" />
+        </div>
 
         {/* ═══════════════════════════════════════════════════════════════
             CREDENTIALS & ACHIEVEMENTS  (all roles)

@@ -7,7 +7,7 @@ import { getSetting }   from '@/models/setting.model';
 import { ForbiddenError } from '@/shared/errors';
 import { getCache, setCache } from '@/shared/cache';
 import type { AuthUser } from '@/shared/types';
-import type { RankingQuery, BreakdownQuery, SummaryQuery, LeaderboardQuery } from './analytics.schema';
+import type { RankingQuery, BreakdownQuery, SummaryQuery, LeaderboardQuery, TimeseriesQuery } from './analytics.schema';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -21,7 +21,9 @@ export interface DeptRankRow {
   perHundred:               number;   // totalCredentials / strength * 100
   weightedPointsPerHundred: number;   // (Σ(tierPoints[tier] * count) + publishedEvents * eventPostPoints) / strength * 100
   publishedEvents:          number;
+  credentialPoints:         number;
   eventPoints:              number;
+  totalPoints:              number;
 }
 
 interface TierCount { tier: string; count: number }
@@ -41,8 +43,11 @@ function breakdownCacheKey(deptId: string, year: number) { return `analytics:bre
  */
 function assignRanks(rows: Omit<DeptRankRow, 'rank'>[], metric: string): DeptRankRow[] {
   type MetricKey = 'participationRate' | 'perHundred' | 'weightedPointsPerHundred';
-  const key = metric as MetricKey;
-  const sorted = [...rows].sort((a, b) => b[key] - a[key]);
+  const key: MetricKey =
+    metric === 'weightedPoints' ? 'weightedPointsPerHundred' : (metric as MetricKey);
+  const sorted = [...rows].sort(
+    (a, b) => (b[key] - a[key]) || (b.totalPoints - a.totalPoints),
+  );
   let rank = 1;
   return sorted.map((row, i) => {
     if (i > 0 && sorted[i - 1]![key] !== row[key]) rank = i + 1;
@@ -62,16 +67,16 @@ async function computeWeightedPoints(
   year: number,
   studentStrengthMap: Map<string, number>,
   tierPoints: Record<string, number>,
-): Promise<Map<string, number>> {
+): Promise<{ wpMap: Map<string, number>; credPtsMap: Map<string, number> }> {
+  const match: Record<string, unknown> = {
+    'verification.status': 'verified',
+    department: { $in: deptIds.map(id => new mongoose.Types.ObjectId(id)) },
+  };
+  if (year > 0) match.year = year;
+
   // One aggregation — group by (department, tier) for all depts at once.
   const raw = await Credential.aggregate<{ _id: { dept: mongoose.Types.ObjectId; tier: string }; count: number }>([
-    {
-      $match: {
-        'verification.status': 'verified',
-        year,
-        department: { $in: deptIds.map(id => new mongoose.Types.ObjectId(id)) },
-      },
-    },
+    { $match: match },
     {
       $group: {
         _id:   { dept: '$department', tier: '$tier' },
@@ -81,33 +86,38 @@ async function computeWeightedPoints(
   ]);
 
   // Accumulate per dept.
-  const pointsMap = new Map<string, number>();
+  const wpMap      = new Map<string, number>();
+  const credPtsMap = new Map<string, number>();
   for (const row of raw) {
     const deptId   = row._id.dept.toString();
     const strength = studentStrengthMap.get(deptId) ?? 0;
-    if (strength === 0) continue;
-    const pts = (tierPoints[row._id.tier] ?? 0) * row.count;
-    pointsMap.set(deptId, (pointsMap.get(deptId) ?? 0) + (pts / strength * 100));
+    const pts      = (tierPoints[row._id.tier] ?? 0) * row.count;
+    credPtsMap.set(deptId, (credPtsMap.get(deptId) ?? 0) + pts);
+    if (strength > 0) {
+      wpMap.set(deptId, (wpMap.get(deptId) ?? 0) + (pts / strength * 100));
+    }
   }
-  return pointsMap;
+  return { wpMap, credPtsMap };
 }
 
 async function computeDeptEventCounts(
   deptIds: string[],
   year: number,
 ): Promise<Map<string, number>> {
-  const start = new Date(Date.UTC(year, 0, 1));
-  const end   = new Date(Date.UTC(year + 1, 0, 1));
   const deptOids = deptIds.map(id => new mongoose.Types.ObjectId(id));
+  const match: Record<string, unknown> = {
+    deletedAt: { $exists: false },
+    status:    { $in: ['published', 'registration_closed', 'concluded', 'archived'] },
+  };
+  if (year > 0) {
+    match.createdAt = {
+      $gte: new Date(Date.UTC(year, 0, 1)),
+      $lt:  new Date(Date.UTC(year + 1, 0, 1)),
+    };
+  }
 
   const raw = await Event.aggregate<{ _id: mongoose.Types.ObjectId; count: number }>([
-    {
-      $match: {
-        deletedAt: { $exists: false },
-        status:    { $in: ['published', 'registration_closed', 'concluded', 'archived'] },
-        createdAt: { $gte: start, $lt: end },
-      },
-    },
+    { $match: match },
     {
       $lookup: {
         from:         'users',
@@ -154,102 +164,79 @@ export async function getDepartmentRanking(
   if (cached) {
     rows = cached;
   } else {
-    // ── 4-stage aggregation pipeline (verbatim from master spec §7.6) ─────────
-    const pipeline = await Credential.aggregate<{
-      _id: mongoose.Types.ObjectId;
-      uniqueStudents: number;
-      totalCredentials: number;
-      department: { id: string; code: string; name: string };
-      studentStrength: number;
-      participationRate: number;
-      perHundred: number;
-    }>([
-      { $match: { 'verification.status': 'verified', year } },
+    // Query all departments so departments with events or studentStrength=0 are never dropped.
+    const depts = await Dept.find({})
+      .select('code name studentStrength')
+      .lean();
 
-      // Stage 1: certs per (dept, student) pair
-      {
-        $group: {
-          _id: { dept: '$department', student: '$studentId' },
-          n:   { $sum: 1 },
-        },
-      },
+    const credMatch: Record<string, unknown> = { 'verification.status': 'verified' };
+    if (year > 0) credMatch.year = year;
 
-      // Stage 2: roll up to department level
-      {
-        $group: {
-          _id:              '$_id.dept',
-          uniqueStudents:   { $sum: 1 },
-          totalCredentials: { $sum: '$n' },
-        },
-      },
+    const deptIds     = depts.map(d => d._id.toString());
+    const strengthMap = new Map(depts.map(d => [d._id.toString(), d.studentStrength]));
 
-      // Stage 3: join dept metadata
-      {
-        $lookup: {
-          from:         'depts',
-          localField:   '_id',
-          foreignField: '_id',
-          as:           'd',
-        },
-      },
-      { $unwind: '$d' },
-
-      // Guard: exclude depts where studentStrength = 0 (division-by-zero)
-      { $match: { 'd.studentStrength': { $gt: 0 } } },
-
-      // Stage 4: project final shape + compute rate metrics
-      {
-        $project: {
-          department: {
-            id:   { $toString: '$_id' },
-            code: '$d.code',
-            name: '$d.name',
-          },
-          studentStrength:  '$d.studentStrength',
-          uniqueStudents:   1,
-          totalCredentials: 1,
-          participationRate: {
-            $multiply: [{ $divide: ['$uniqueStudents', '$d.studentStrength'] }, 100],
-          },
-          perHundred: {
-            $multiply: [{ $divide: ['$totalCredentials', '$d.studentStrength'] }, 100],
-          },
-        },
-      },
-    ]);
-
-    // ── Weighted points (JS post-processing) ──────────────────────────────────
-    const [tierPoints, eventPostPoints] = await Promise.all([
+    const [tierPoints, eventPostPoints, credStats, wpResult, eventCountMap] = await Promise.all([
       getSetting<Record<string, number>>(
         'tierPoints',
         { pass: 1, elite: 2, elite_silver: 3, elite_gold: 4 },
       ),
       getSetting<number>('eventPostPoints', 1),
-    ]);
-
-    const strengthMap = new Map(pipeline.map(r => [r.department.id, r.studentStrength]));
-    const deptIds     = pipeline.map(r => r.department.id);
-    const [wpMap, eventCountMap] = await Promise.all([
-      computeWeightedPoints(deptIds, year, strengthMap, tierPoints),
+      Credential.aggregate<{
+        _id: mongoose.Types.ObjectId;
+        uniqueStudents: number;
+        totalCredentials: number;
+      }>([
+        { $match: credMatch },
+        {
+          $group: {
+            _id: { dept: '$department', student: '$studentId' },
+            n:   { $sum: 1 },
+          },
+        },
+        {
+          $group: {
+            _id:              '$_id.dept',
+            uniqueStudents:   { $sum: 1 },
+            totalCredentials: { $sum: '$n' },
+          },
+        },
+      ]),
+      computeWeightedPoints(deptIds, year, strengthMap, await getSetting<Record<string, number>>('tierPoints', { pass: 1, elite: 2, elite_silver: 3, elite_gold: 4 })),
       computeDeptEventCounts(deptIds, year),
     ]);
+    void tierPoints;
 
-    rows = pipeline.map(r => {
-      const publishedEvents = eventCountMap.get(r.department.id) ?? 0;
-      const eventPoints     = publishedEvents * eventPostPoints;
-      const eventPtsPer100  = r.studentStrength > 0 ? (eventPoints / r.studentStrength) * 100 : 0;
-      return {
-        department:               r.department,
-        studentStrength:          r.studentStrength,
-        uniqueStudents:           r.uniqueStudents,
-        totalCredentials:         r.totalCredentials,
-        participationRate:        r.participationRate,
-        perHundred:               r.perHundred,
-        weightedPointsPerHundred: (wpMap.get(r.department.id) ?? 0) + eventPtsPer100,
-        publishedEvents,
-        eventPoints,
-      };
-    });
+    const credMap = new Map(credStats.map(c => [c._id.toString(), c]));
+
+    rows = depts
+      .map(d => {
+        const id               = d._id.toString();
+        const stats            = credMap.get(id);
+        const uniqueStudents   = stats?.uniqueStudents ?? 0;
+        const totalCredentials = stats?.totalCredentials ?? 0;
+        const publishedEvents  = eventCountMap.get(id) ?? 0;
+        const credentialPoints = wpResult.credPtsMap.get(id) ?? 0;
+        const eventPoints      = publishedEvents * eventPostPoints;
+        const totalPoints      = credentialPoints + eventPoints;
+        const eventPtsPer100    = d.studentStrength > 0 ? (eventPoints / d.studentStrength) * 100 : 0;
+
+        return {
+          department:               { id, code: d.code, name: d.name },
+          studentStrength:          d.studentStrength,
+          uniqueStudents,
+          totalCredentials,
+          participationRate:        d.studentStrength > 0 ? (uniqueStudents / d.studentStrength) * 100 : 0,
+          perHundred:               d.studentStrength > 0 ? (totalCredentials / d.studentStrength) * 100 : 0,
+          weightedPointsPerHundred: d.studentStrength > 0
+            ? (wpResult.wpMap.get(id) ?? 0) + eventPtsPer100
+            : totalPoints,
+          publishedEvents,
+          credentialPoints,
+          eventPoints,
+          totalPoints,
+        };
+      })
+      .filter(r => r.totalCredentials > 0 || r.publishedEvents > 0);
 
     setCache(cacheKey, rows, CACHE_TTL);
   }
@@ -348,7 +335,8 @@ export async function getInstituteSummary(
   const cached   = getCache<InstituteSummary>(cacheKey);
   if (cached) return cached;
 
-  const match = { 'verification.status': 'verified', year };
+  const match: Record<string, unknown> = { 'verification.status': 'verified' };
+  if (year > 0) match.year = year;
 
   const [totalDepts, totalVerified, distinctStudents, tierAgg, ranking] = await Promise.all([
     Dept.countDocuments(),
@@ -461,8 +449,19 @@ export async function getContributorLeaderboard({
   const cached   = getCache<LeaderboardEntry[]>(cacheKey);
   if (cached) return cached;
 
-  const yearStart = new Date(Date.UTC(year, 0, 1));
-  const yearEnd   = new Date(Date.UTC(year + 1, 0, 1));
+  const credMatch: Record<string, unknown> = { 'verification.status': 'verified' };
+  if (year > 0) credMatch.year = year;
+
+  const eventMatch: Record<string, unknown> = {
+    deletedAt: { $exists: false },
+    status:    { $in: ['published', 'registration_closed', 'concluded', 'archived'] },
+  };
+  if (year > 0) {
+    eventMatch.createdAt = {
+      $gte: new Date(Date.UTC(year, 0, 1)),
+      $lt:  new Date(Date.UTC(year + 1, 0, 1)),
+    };
+  }
 
   const [tierPoints, eventPostPoints, credAgg, eventAgg] = await Promise.all([
     getSetting<Record<string, number>>(
@@ -471,17 +470,11 @@ export async function getContributorLeaderboard({
     ),
     getSetting<number>('eventPostPoints', 1),
     Credential.aggregate<{ _id: { userId: mongoose.Types.ObjectId; tier: string }; count: number }>([
-      { $match: { 'verification.status': 'verified', year } },
+      { $match: credMatch },
       { $group: { _id: { userId: '$studentId', tier: '$tier' }, count: { $sum: 1 } } },
     ]),
     Event.aggregate<{ _id: mongoose.Types.ObjectId; count: number }>([
-      {
-        $match: {
-          deletedAt: { $exists: false },
-          status:    { $in: ['published', 'registration_closed', 'concluded', 'archived'] },
-          createdAt: { $gte: yearStart, $lt: yearEnd },
-        },
-      },
+      { $match: eventMatch },
       { $group: { _id: '$postedBy', count: { $sum: 1 } } },
     ]),
   ]);
@@ -562,6 +555,157 @@ export async function getContributorLeaderboard({
 
   setCache(cacheKey, filtered, CACHE_TTL);
   return filtered;
+}
+
+// ── getPointsTimeseries ───────────────────────────────────────────────────────
+
+export interface TimeseriesPoint {
+  date:             string;
+  label:            string;
+  credentialPoints: number;
+  eventPoints:      number;
+  totalPoints:      number;
+}
+
+export async function getPointsTimeseries(
+  { range = '30d', from, to, scope = 'institute' }: TimeseriesQuery,
+  user: AuthUser,
+): Promise<TimeseriesPoint[]> {
+  const now = new Date();
+  let endDate = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 23, 59, 59, 999));
+  let startDate: Date;
+
+  if (range === '7d') {
+    startDate = new Date(endDate.getTime() - 6 * 86_400_000);
+    startDate.setUTCHours(0, 0, 0, 0);
+  } else if (range === '30d') {
+    startDate = new Date(endDate.getTime() - 29 * 86_400_000);
+    startDate.setUTCHours(0, 0, 0, 0);
+  } else if (range === '1y') {
+    startDate = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 11, 1, 0, 0, 0, 0));
+  } else {
+    const parsedFrom = from ? new Date(from) : null;
+    const parsedTo   = to ? new Date(to) : null;
+    startDate = parsedFrom && !Number.isNaN(parsedFrom.getTime())
+      ? new Date(Date.UTC(parsedFrom.getUTCFullYear(), parsedFrom.getUTCMonth(), parsedFrom.getUTCDate(), 0, 0, 0, 0))
+      : new Date(endDate.getTime() - 29 * 86_400_000);
+    if (parsedTo && !Number.isNaN(parsedTo.getTime())) {
+      endDate = new Date(Date.UTC(parsedTo.getUTCFullYear(), parsedTo.getUTCMonth(), parsedTo.getUTCDate(), 23, 59, 59, 999));
+    }
+    if (startDate > endDate) {
+      const tmp = startDate;
+      startDate = new Date(Date.UTC(endDate.getUTCFullYear(), endDate.getUTCMonth(), endDate.getUTCDate(), 0, 0, 0, 0));
+      endDate   = new Date(Date.UTC(tmp.getUTCFullYear(), tmp.getUTCMonth(), tmp.getUTCDate(), 23, 59, 59, 999));
+    }
+  }
+
+  const spanDays   = Math.ceil((endDate.getTime() - startDate.getTime()) / 86_400_000);
+  const useMonthly = range === '1y' || spanDays > 62;
+  const fmt        = useMonthly ? '%Y-%m' : '%Y-%m-%d';
+
+  const credMatch: Record<string, unknown> = { 'verification.status': 'verified' };
+  const eventMatch: Record<string, unknown> = {
+    deletedAt: { $exists: false },
+    status:    { $in: ['published', 'registration_closed', 'concluded', 'archived'] },
+    createdAt: { $gte: startDate, $lte: endDate },
+  };
+
+  if (scope === 'me') {
+    const userOid = new mongoose.Types.ObjectId(user.id);
+    credMatch.studentId = userOid;
+    eventMatch.postedBy = userOid;
+  } else if (scope === 'department' && user.department) {
+    const deptOid   = new mongoose.Types.ObjectId(user.department);
+    const deptUsers = await User.find({ department: deptOid }).select('_id').lean();
+    credMatch.department = deptOid;
+    eventMatch.postedBy  = { $in: deptUsers.map(u => u._id) };
+  }
+
+  const [tierPoints, eventPostPoints, credAgg, eventAgg] = await Promise.all([
+    getSetting<Record<string, number>>(
+      'tierPoints',
+      { pass: 1, elite: 2, elite_silver: 3, elite_gold: 4 },
+    ),
+    getSetting<number>('eventPostPoints', 1),
+    Credential.aggregate<{ _id: { bucket: string; tier: string }; count: number }>([
+      { $match: credMatch },
+      { $addFields: { effectiveDate: { $ifNull: ['$verification.verifiedAt', '$createdAt'] } } },
+      { $match: { effectiveDate: { $gte: startDate, $lte: endDate } } },
+      {
+        $group: {
+          _id: {
+            bucket: { $dateToString: { format: fmt, date: '$effectiveDate' } },
+            tier:   '$tier',
+          },
+          count: { $sum: 1 },
+        },
+      },
+    ]),
+    Event.aggregate<{ _id: string; count: number }>([
+      { $match: eventMatch },
+      {
+        $group: {
+          _id:   { $dateToString: { format: fmt, date: '$createdAt' } },
+          count: { $sum: 1 },
+        },
+      },
+    ]),
+  ]);
+
+  const credMap  = new Map<string, number>();
+  const eventMap = new Map<string, number>();
+
+  for (const row of credAgg) {
+    const pts = (tierPoints[row._id.tier] ?? 0) * row.count;
+    credMap.set(row._id.bucket, (credMap.get(row._id.bucket) ?? 0) + pts);
+  }
+  for (const row of eventAgg) {
+    eventMap.set(row._id, (eventMap.get(row._id) ?? 0) + row.count * eventPostPoints);
+  }
+
+  const points: TimeseriesPoint[] = [];
+  const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  if (useMonthly) {
+    const cur = new Date(Date.UTC(startDate.getUTCFullYear(), startDate.getUTCMonth(), 1));
+    const endMonth = new Date(Date.UTC(endDate.getUTCFullYear(), endDate.getUTCMonth(), 1));
+    while (cur <= endMonth) {
+      const y = cur.getUTCFullYear();
+      const m = cur.getUTCMonth();
+      const key = `${y}-${String(m + 1).padStart(2, '0')}`;
+      const cPts = credMap.get(key) ?? 0;
+      const ePts = eventMap.get(key) ?? 0;
+      points.push({
+        date:             key,
+        label:            `${monthNames[m]} ${y}`,
+        credentialPoints: cPts,
+        eventPoints:      ePts,
+        totalPoints:      cPts + ePts,
+      });
+      cur.setUTCMonth(cur.getUTCMonth() + 1);
+    }
+  } else {
+    const cur = new Date(Date.UTC(startDate.getUTCFullYear(), startDate.getUTCMonth(), startDate.getUTCDate()));
+    const endDay = new Date(Date.UTC(endDate.getUTCFullYear(), endDate.getUTCMonth(), endDate.getUTCDate()));
+    while (cur <= endDay) {
+      const y = cur.getUTCFullYear();
+      const m = cur.getUTCMonth();
+      const d = cur.getUTCDate();
+      const key = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const cPts = credMap.get(key) ?? 0;
+      const ePts = eventMap.get(key) ?? 0;
+      points.push({
+        date:             key,
+        label:            `${d} ${monthNames[m]}`,
+        credentialPoints: cPts,
+        eventPoints:      ePts,
+        totalPoints:      cPts + ePts,
+      });
+      cur.setUTCDate(cur.getUTCDate() + 1);
+    }
+  }
+
+  return points;
 }
 
 // ── exportRankingCsv ──────────────────────────────────────────────────────────

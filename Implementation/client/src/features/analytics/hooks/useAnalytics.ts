@@ -1,11 +1,13 @@
 import { useQuery, useMutation } from '@tanstack/react-query';
-import { getRanking, getBreakdown, getSummary, getMyPoints, getLeaderboard, exportCsv } from '../api/analytics.api';
-import type { AnalyticsMetric, LeaderboardRoleFilter } from '../types';
+import { getRanking, getBreakdown, getSummary, getMyPoints, getLeaderboard, getTimeseries, exportCsv } from '../api/analytics.api';
+import type { AnalyticsMetric, LeaderboardRoleFilter, TimeseriesRange, TimeseriesScope } from '../types';
 
 // ── Cache key factory ─────────────────────────────────────────────────────────
 
 export const analyticsKeys = {
   me:          ()                                                         => ['analytics', 'me'] as const,
+  timeseries:  (range: TimeseriesRange, from: string, to: string, scope: TimeseriesScope) =>
+    ['analytics', 'timeseries', range, from, to, scope] as const,
   leaderboard: (year: number, role: LeaderboardRoleFilter, limit: number) =>
     ['analytics', 'leaderboard', year, role, limit] as const,
   ranking:     (year: number, metric: AnalyticsMetric)                    =>
@@ -39,6 +41,25 @@ export function useLeaderboard(
     queryKey: analyticsKeys.leaderboard(year, role, limit),
     queryFn:  () => getLeaderboard(year, role, limit),
     staleTime: 60_000,
+  });
+}
+
+// ── useTimeseries ─────────────────────────────────────────────────────────────
+
+export function useTimeseries(params: {
+  range: TimeseriesRange;
+  from?: string;
+  to?:   string;
+  scope?: TimeseriesScope;
+}) {
+  const scope = params.scope ?? 'institute';
+  const from  = params.from ?? '';
+  const to    = params.to ?? '';
+  return useQuery({
+    queryKey: analyticsKeys.timeseries(params.range, from, to, scope),
+    queryFn:  () => getTimeseries({ ...params, scope }),
+    staleTime: 60_000,
+    enabled: params.range !== 'custom' || (Boolean(from) && Boolean(to)),
   });
 }
 

@@ -10,8 +10,7 @@ const CURRENT_YEAR = new Date().getFullYear();
 const yearSchema = z.coerce
   .number()
   .int()
-  .min(2020, 'Year must be 2020 or later')
-  .max(2100, 'Year out of range')
+  .refine(y => y === 0 || (y >= 2020 && y <= 2100), 'Year must be 0 (All Time) or between 2020 and 2100')
   .default(CURRENT_YEAR);
 
 // ── Ranking query ─────────────────────────────────────────────────────────────
@@ -55,3 +54,14 @@ export const leaderboardQuerySchema = z.object({
 });
 
 export type LeaderboardQuery = z.infer<typeof leaderboardQuerySchema>;
+
+// ── Timeseries query ──────────────────────────────────────────────────────────
+
+export const timeseriesQuerySchema = z.object({
+  range: z.enum(['7d', '30d', '1y', 'custom']).default('30d'),
+  from:  z.string().optional(),
+  to:    z.string().optional(),
+  scope: z.enum(['institute', 'department', 'me']).default('institute'),
+});
+
+export type TimeseriesQuery = z.infer<typeof timeseriesQuerySchema>;

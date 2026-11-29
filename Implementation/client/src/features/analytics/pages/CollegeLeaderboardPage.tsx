@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth/context/AuthContext';
 import { useRanking, useSummary, useExportCsv } from '../hooks/useAnalytics';
 import { ContributorLeaderboard } from '../components/ContributorLeaderboard';
+import { PointsTrendChart } from '../components/PointsTrendChart';
 import type { AnalyticsMetric } from '../types';
 
 const CURRENT_YEAR = new Date().getFullYear();
@@ -17,7 +18,7 @@ const METRICS: { id: AnalyticsMetric; label: string }[] = [
 export default function CollegeLeaderboardPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const [year, setYear] = useState(CURRENT_YEAR);
+  const [year, setYear] = useState(0);
   const [activeMetric, setActiveMetric] = useState<AnalyticsMetric>('weightedPoints');
   const [search, setSearch] = useState('');
 
@@ -94,7 +95,7 @@ export default function CollegeLeaderboardPage() {
             <div className="flex items-center gap-2 mb-2">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-label-sm text-xs font-semibold">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                Live Analytics Telemetry · {year}
+                Live Analytics Telemetry · {year === 0 ? 'All Time' : year}
               </span>
             </div>
             <h1 className="font-headline-xl text-2xl sm:text-3xl font-bold text-on-surface leading-tight mb-1">
@@ -112,6 +113,7 @@ export default function CollegeLeaderboardPage() {
               onChange={e => setYear(Number(e.target.value))}
               className="px-3 py-2 rounded-lg border border-outline-variant/30 bg-surface-container-lowest text-on-surface text-xs font-semibold"
             >
+              <option value={0}>All Time</option>
               {YEARS.map(y => (
                 <option key={y} value={y}>{y}</option>
               ))}
@@ -342,7 +344,10 @@ export default function CollegeLeaderboardPage() {
           )}
         </div>
 
-        {/* Top Contributors (Students + Faculty/HOD/Admin) */}
+        {/* Points Over Time Graph */}
+        <PointsTrendChart scope="institute" />
+
+        {/* Top Contributors (Students + Faculty/HOD/Admin + Departments) */}
         <ContributorLeaderboard year={year} />
       </main>
     </div>

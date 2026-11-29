@@ -1,40 +1,21 @@
 import { useNavigate } from 'react-router-dom';
 import type { DeptRankRow, AnalyticsMetric } from '../types';
 
-// ── Rank badge config ─────────────────────────────────────────────────────────
-
-const MEDAL: Record<number, { icon: string; color: string }> = {
-  1: { icon: 'emoji_events', color: 'text-[#b8860b]' },   // gold
-  2: { icon: 'emoji_events', color: 'text-[#9e9e9e]' },   // silver
-  3: { icon: 'emoji_events', color: 'text-[#cd7f32]' },   // bronze
+const MEDAL: Record<number, { bg: string; text: string; icon: string }> = {
+  1: { bg: 'bg-amber-100',  text: 'text-amber-700',  icon: 'emoji_events' },
+  2: { bg: 'bg-slate-200',  text: 'text-slate-700',  icon: 'emoji_events' },
+  3: { bg: 'bg-orange-100', text: 'text-orange-700', icon: 'emoji_events' },
 };
-
-// ── Metric display config ─────────────────────────────────────────────────────
-
-const METRIC_LABEL: Record<AnalyticsMetric, string> = {
-  participationRate: 'Part. Rate',
-  perHundred:        'Per 100',
-  weightedPoints:    'Wt. Pts',
-};
-
-// ── Props ─────────────────────────────────────────────────────────────────────
 
 interface RankCardProps {
-  row:           DeptRankRow;
-  activeMetric:  AnalyticsMetric;
+  row:          DeptRankRow;
+  activeMetric: AnalyticsMetric;
 }
-
-// ── Component ─────────────────────────────────────────────────────────────────
 
 export function RankCard({ row, activeMetric }: RankCardProps) {
   const navigate = useNavigate();
   const medal    = MEDAL[row.rank];
-
-  const metrics: { key: AnalyticsMetric; label: string; value: number }[] = [
-    { key: 'participationRate', label: 'Part. Rate',  value: row.participationRate },
-    { key: 'perHundred',        label: 'Per 100',     value: row.perHundred },
-    { key: 'weightedPoints',    label: 'Wt. Pts',     value: row.weightedPointsPerHundred },
-  ];
+  const rankStr  = String(row.rank).padStart(2, '0');
 
   return (
     <div
@@ -43,98 +24,107 @@ export function RankCard({ row, activeMetric }: RankCardProps) {
       tabIndex={0}
       onClick={() => navigate(`/analytics/${row.department.id}`)}
       onKeyDown={e => e.key === 'Enter' && navigate(`/analytics/${row.department.id}`)}
-      className="
-        group relative bg-surface-container rounded-2xl p-4
-        border border-outline-variant
-        hover:shadow-[0_4px_16px_rgba(0,0,0,0.08)] hover:-translate-y-px
-        transition-all duration-200 cursor-pointer
-        focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary
-      "
+      className="group bg-surface-container-lowest rounded-2xl px-5 py-4 border border-outline-variant/25 shadow-sm hover:shadow-md hover:border-primary/40 transition-all cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
     >
-      {/* Top row: rank badge + dept name + code chip */}
-      <div className="flex items-center gap-3 mb-3">
-        {/* Rank badge */}
-        <div className="flex-shrink-0 w-9 h-9 flex items-center justify-center">
-          {medal ? (
-            <span className={`material-symbols-outlined text-2xl ${medal.color}`}>
-              {medal.icon}
-            </span>
-          ) : (
-            <span className="
-              w-8 h-8 rounded-full bg-surface-variant
-              flex items-center justify-center
-              font-label-md text-label-md text-on-surface-variant
-            ">
-              {row.rank}
-            </span>
-          )}
-        </div>
-
-        {/* Dept info */}
-        <div className="flex-1 min-w-0">
-          <p className="font-title-sm text-title-sm text-on-surface truncate">
-            {row.department.name}
-          </p>
-          <span className="
-            inline-block px-2 py-0.5 rounded-full
-            bg-secondary-container text-on-secondary-container
-            font-label-sm text-label-sm mt-0.5
-          ">
-            {row.department.code}
-          </span>
-        </div>
-
-        {/* Chevron */}
-        <span className="
-          material-symbols-outlined text-xl text-on-surface-variant
-          group-hover:text-primary transition-colors
-        ">
-          chevron_right
-        </span>
-      </div>
-
-      {/* Metrics row */}
-      <div className="grid grid-cols-3 gap-2 mb-3">
-        {metrics.map(m => {
-          const isActive = m.key === activeMetric;
-          return (
-            <div
-              key={m.key}
-              className={`
-                rounded-xl p-2 text-center transition-colors
-                ${isActive
-                  ? 'bg-primary-container text-on-primary-container'
-                  : 'bg-surface-variant text-on-surface-variant'}
-              `}
-            >
-              <p className={`font-label-sm text-label-sm mb-0.5 ${isActive ? 'font-semibold' : ''}`}>
-                {METRIC_LABEL[m.key]}
-              </p>
-              <p className={`font-title-sm text-title-sm tabular-nums ${isActive ? 'font-bold' : ''}`}>
-                {m.value.toFixed(1)}
-                <span className="font-label-sm text-label-sm ml-0.5">%</span>
-              </p>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Participation rate progress bar */}
-      <div className="space-y-1">
-        <div className="flex justify-between font-label-sm text-label-sm text-on-surface-variant">
-          <span>
-            {row.uniqueStudents} students with certs
-            {typeof row.publishedEvents === 'number' && row.publishedEvents > 0 && (
-              <> · {row.publishedEvents} events (+{row.eventPoints ?? 0} pts)</>
+      <div className="flex flex-col lg:flex-row lg:items-center gap-4">
+        {/* Left: Rank badge + Department identity */}
+        <div className="flex items-center gap-3.5 lg:w-[34%] min-w-0">
+          <div className="flex-shrink-0">
+            {medal ? (
+              <span className={`w-10 h-10 rounded-xl ${medal.bg} ${medal.text} flex items-center justify-center`}>
+                <span className="material-symbols-outlined text-[20px]">{medal.icon}</span>
+              </span>
+            ) : (
+              <span className="w-10 h-10 rounded-xl bg-surface-container-low border border-outline-variant/25 flex items-center justify-center font-label-md text-xs font-bold text-on-surface-variant">
+                {rankStr}
+              </span>
             )}
-          </span>
-          <span>of {row.studentStrength}</span>
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-[11px] font-bold tracking-wider text-outline uppercase">
+                #{rankStr} Rank
+              </span>
+              <span className="px-2 py-0.5 rounded-md bg-primary/10 text-primary text-[11px] font-bold">
+                {row.department.code}
+              </span>
+            </div>
+            <h3 className="font-title-sm text-[15px] font-bold text-on-surface truncate mt-0.5">
+              {row.department.name}
+            </h3>
+            <p className="text-xs text-on-surface-variant truncate mt-0.5">
+              {row.studentStrength > 0
+                ? `${row.uniqueStudents} / ${row.studentStrength} enrolled active`
+                : `${row.uniqueStudents} active contributor${row.uniqueStudents === 1 ? '' : 's'}`}
+            </p>
+          </div>
         </div>
-        <div className="h-1.5 rounded-full bg-surface-variant overflow-hidden">
-          <div
-            className="h-full rounded-full bg-primary transition-all duration-500"
-            style={{ width: `${Math.min(row.participationRate, 100)}%` }}
-          />
+
+        {/* Middle: 4-metric telemetry strip */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 flex-1 bg-surface-container-low/60 rounded-xl px-4 py-3 border border-outline-variant/15">
+          <div>
+            <p className={`text-[10px] font-semibold uppercase tracking-wider ${activeMetric === 'participationRate' ? 'text-primary' : 'text-outline'}`}>
+              Participation
+            </p>
+            <p className="text-base font-extrabold text-on-surface tabular-nums mt-0.5">
+              {row.participationRate.toFixed(1)}%
+            </p>
+            <p className="text-[11px] text-on-surface-variant">
+              {row.uniqueStudents} w/ certs
+            </p>
+          </div>
+
+          <div>
+            <p className={`text-[10px] font-semibold uppercase tracking-wider ${activeMetric === 'perHundred' ? 'text-primary' : 'text-outline'}`}>
+              Certs / 100
+            </p>
+            <p className="text-base font-extrabold text-on-surface tabular-nums mt-0.5">
+              {row.perHundred.toFixed(1)}
+            </p>
+            <p className="text-[11px] text-on-surface-variant">
+              {row.totalCredentials} verified ({row.credentialPoints ?? 0} pts)
+            </p>
+          </div>
+
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-outline">
+              Events Cond.
+            </p>
+            <p className="text-base font-extrabold text-on-surface tabular-nums mt-0.5">
+              {row.publishedEvents ?? 0} Evts
+            </p>
+            <p className="text-[11px] text-emerald-700 font-medium">
+              +{row.eventPoints ?? 0} pts earned
+            </p>
+          </div>
+
+          <div>
+            <p className={`text-[10px] font-semibold uppercase tracking-wider ${activeMetric === 'weightedPoints' ? 'text-primary' : 'text-outline'}`}>
+              {row.studentStrength > 0 ? 'Composite Wt.' : 'Total Score'}
+            </p>
+            <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
+              <span className="text-base font-extrabold text-on-surface tabular-nums">
+                {row.studentStrength > 0
+                  ? row.weightedPointsPerHundred.toFixed(1)
+                  : (row.totalPoints ?? 0)}
+              </span>
+              <span className="px-1.5 py-0.5 rounded bg-primary text-on-primary text-[10px] font-bold tabular-nums">
+                {row.totalPoints ?? 0} PTS
+              </span>
+            </div>
+            <p className="text-[11px] text-on-surface-variant">
+              Combined dept pts
+            </p>
+          </div>
+        </div>
+
+        {/* Right: Inspect CTA */}
+        <div className="flex items-center justify-end lg:w-auto shrink-0">
+          <span className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl border border-outline-variant/30 bg-surface-container-lowest text-xs font-semibold text-on-surface group-hover:border-primary/40 group-hover:text-primary transition-colors">
+            Inspect Breakdown
+            <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
+          </span>
         </div>
       </div>
     </div>
