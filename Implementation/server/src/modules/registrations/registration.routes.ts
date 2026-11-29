@@ -18,6 +18,14 @@ registrationsRouter.get(
   ctrl.getMyRegistration,
 );
 
+// GET /api/v1/registrations/hub — student's full registrations, draft teams, posts & looking flags
+registrationsRouter.get(
+  '/hub',
+  requireAuth,
+  requireRole(['student']),
+  ctrl.getMyRegistrationsHub,
+);
+
 // ── Student: edit / submit / withdraw ────────────────────────────────────────
 // PATCH /api/v1/registrations/:id
 registrationsRouter.patch(

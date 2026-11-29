@@ -1,6 +1,8 @@
 import mongoose from 'mongoose';
 import { Registration, type IRegistration, type IMember } from '@/models/registration.model';
 import { Event }        from '@/models/event.model';
+import { TeamPost }     from '@/models/teamPost.model';
+import { LookingFlag }  from '@/models/lookingFlag.model';
 import { User }         from '@/models/user.model';
 import type { AuthUser } from '@/shared/types';
 import type {
@@ -776,4 +778,133 @@ export async function streamRosterCsv(
       submittedAt: r.submittedAt?.toISOString() ?? '',
     });
   }
+}
+
+// ── GET /api/v1/registrations/hub ─────────────────────────────────────────────
+
+export async function getMyRegistrationsHub(actor: AuthUser) {
+  const userOid = new mongoose.Types.ObjectId(actor.id);
+
+  const [regs, posts, flags] = await Promise.all([
+    Registration.find({ 'members.userId': userOid })
+      .populate('eventId', 'title type status deadline eventDate teamSize registrationMode organizer bannerImageUrl')
+      .populate('leaderId', 'name')
+      .populate('members.userId', 'name gender')
+      .sort({ updatedAt: -1 })
+      .lean(),
+    TeamPost.find({ ownerId: userOid })
+      .populate('eventId', 'title type status deadline')
+      .sort({ createdAt: -1 })
+      .lean(),
+    LookingFlag.find({ userId: userOid })
+      .populate('eventId', 'title type status deadline')
+      .sort({ createdAt: -1 })
+      .lean(),
+  ]);
+
+  const registrations = regs
+    .filter(r => r.eventId && typeof r.eventId === 'object' && 'title' in r.eventId)
+    .map(r => {
+      const ev = r.eventId as unknown as {
+        _id: mongoose.Types.ObjectId;
+        title: string;
+        type: string;
+        status: string;
+        deadline?: Date;
+        eventDate?: Date;
+        teamSize?: { min: number; max: number };
+        registrationMode?: string;
+        organizer?: string;
+        bannerImageUrl?: string;
+      };
+      const leader = r.leaderId as unknown as { _id: mongoose.Types.ObjectId; name: string };
+      return {
+        id:            r._id.toString(),
+        type:          r.type,
+        status:        r.status,
+        teamName:      r.teamName,
+        externalRegId: r.externalRegId,
+        submittedAt:   r.submittedAt?.toISOString(),
+        createdAt:     r.createdAt.toISOString(),
+        updatedAt:     r.updatedAt.toISOString(),
+        leader:        { id: leader._id.toString(), name: leader.name },
+        members:       r.members.map(m => {
+          const u = m.userId as unknown as { _id: mongoose.Types.ObjectId; name: string; gender?: string | null };
+          return {
+            userId:      u._id.toString(),
+            name:        u.name,
+            gender:      u.gender ?? null,
+            status:      m.status,
+            respondedAt: m.respondedAt?.toISOString(),
+          };
+        }),
+        event: {
+          id:               ev._id.toString(),
+          title:            ev.title,
+          type:             ev.type,
+          status:           ev.status,
+          deadline:         ev.deadline?.toISOString(),
+          eventDate:        ev.eventDate?.toISOString(),
+          teamSize:         ev.teamSize ?? { min: 1, max: 1 },
+          registrationMode: ev.registrationMode ?? 'external',
+          organizer:        ev.organizer,
+          bannerImageUrl:   ev.bannerImageUrl,
+        },
+      };
+    });
+
+  const teamPosts = posts
+    .filter(p => p.eventId && typeof p.eventId === 'object' && 'title' in p.eventId)
+    .map(p => {
+      const ev = p.eventId as unknown as {
+        _id: mongoose.Types.ObjectId;
+        title: string;
+        type: string;
+        status: string;
+        deadline?: Date;
+      };
+      return {
+        id:          p._id.toString(),
+        title:       p.title,
+        description: p.description,
+        rolesNeeded: p.rolesNeeded,
+        spotsTotal:  p.spotsTotal,
+        spotsLeft:   p.spotsLeft,
+        status:      p.status,
+        createdAt:   p.createdAt.toISOString(),
+        event: {
+          id:       ev._id.toString(),
+          title:    ev.title,
+          type:     ev.type,
+          status:   ev.status,
+          deadline: ev.deadline?.toISOString(),
+        },
+      };
+    });
+
+  const lookingFlags = flags
+    .filter(f => f.eventId && typeof f.eventId === 'object' && 'title' in f.eventId)
+    .map(f => {
+      const ev = f.eventId as unknown as {
+        _id: mongoose.Types.ObjectId;
+        title: string;
+        type: string;
+        status: string;
+        deadline?: Date;
+      };
+      return {
+        id:        f._id.toString(),
+        note:      f.note,
+        createdAt: f.createdAt.toISOString(),
+        event: {
+          id:       ev._id.toString(),
+          title:    ev.title,
+          type:     ev.type,
+          status:   ev.status,
+          deadline: ev.deadline?.toISOString(),
+        },
+      };
+    });
+
+  return { registrations, teamPosts, lookingFlags };
 }

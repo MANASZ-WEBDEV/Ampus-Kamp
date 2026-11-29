@@ -6,6 +6,7 @@ import type {
   UpdateRegistrationInput,
   MemberRespondInput,
   CreateTrackingInput,
+  MyRegistrationsHub,
 } from '../types';
 
 // ── Student ───────────────────────────────────────────────────────────────────
@@ -53,6 +54,12 @@ export async function getMyRegistration(eventId: string): Promise<Registration |
     '/registrations/mine',
     { params: { eventId } },
   );
+  return res.data.data;
+}
+
+/** GET /registrations/hub — student's full registrations, draft teams, posts & looking flags */
+export async function getMyRegistrationsHub(): Promise<MyRegistrationsHub> {
+  const res = await apiClient.get<{ data: MyRegistrationsHub }>('/registrations/hub');
   return res.data.data;
 }
 

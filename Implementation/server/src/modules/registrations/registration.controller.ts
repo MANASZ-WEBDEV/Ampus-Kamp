@@ -48,6 +48,13 @@ export const getMyRegistration = asyncHandler<AuthRequest>(async (req, res: Resp
   res.status(200).json({ data: result }); // null → { data: null }
 });
 
+// ── GET /api/v1/registrations/hub ─────────────────────────────────────────────
+
+export const getMyRegistrationsHub = asyncHandler<AuthRequest>(async (req, res: Response) => {
+  const result = await svc.getMyRegistrationsHub(req.user);
+  res.status(200).json({ data: result });
+});
+
 // ── GET /api/v1/events/:id/registrations (faculty+) ──────────────────────────
 
 export const getRoster = asyncHandler<AuthRequest>(async (req, res: Response) => {

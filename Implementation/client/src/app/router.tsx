@@ -34,7 +34,8 @@ const PeopleSearchPage = lazy(() => import('@/features/teams/pages/PeopleSearchP
 const LookingListPage  = lazy(() => import('@/features/teams/pages/LookingListPage'));
 
 // F-6: Registrations
-const FacultyRosterPage = lazy(() => import('@/features/registrations/pages/FacultyRosterPage'));
+const FacultyRosterPage   = lazy(() => import('@/features/registrations/pages/FacultyRosterPage'));
+const MyRegistrationsPage = lazy(() => import('@/features/registrations/pages/MyRegistrationsPage'));
 
 // F-7: Credentials & Achievements
 const MyAchievementsPage            = lazy(() => import('@/features/credentials/pages/MyAchievementsPage'));
@@ -152,6 +153,10 @@ export function AppRouter() {
             element={<ProtectedRoute roles={['student']}><PeopleSearchPage /></ProtectedRoute>}
           />
           {/* ── F-6: Registrations ─────────────────────────────────────── */}
+          <Route
+            path="/registrations"
+            element={<ProtectedRoute roles={['student']}><MyRegistrationsPage /></ProtectedRoute>}
+          />
           {/* IMPORTANT: /events/:id/roster must be before /events/:id ──── */}
           <Route
             path="/events/:id/roster"

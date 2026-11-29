@@ -37,9 +37,10 @@ const ADMIN_QUICK_ACTIONS: QuickAction[] = [
 ];
 
 const STUDENT_QUICK_ACTIONS: QuickAction[] = [
-  { id: 'qa-d-add-achievement', label: 'Add Certificate', icon: 'add_task', to: '/achievements/add' },
-  { id: 'qa-d-browse',          label: 'Browse Events',   icon: 'explore',  to: '/events'           },
-  { id: 'qa-d-find-team',       label: 'Find a Squad',    icon: 'groups',   to: '/teams'            },
+  { id: 'qa-d-registrations',   label: 'My Registrations', icon: 'event_note', to: '/registrations'    },
+  { id: 'qa-d-add-achievement', label: 'Add Certificate',  icon: 'add_task',   to: '/achievements/add' },
+  { id: 'qa-d-browse',          label: 'Browse Events',    icon: 'explore',    to: '/events'           },
+  { id: 'qa-d-find-team',       label: 'Find a Squad',     icon: 'groups',     to: '/teams'            },
 ];
 
 /**

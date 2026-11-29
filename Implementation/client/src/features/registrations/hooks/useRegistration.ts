@@ -4,6 +4,7 @@ import {
   updateRegistration,
   respondMember,
   getMyRegistration,
+  getMyRegistrationsHub,
   createTracking,
   getRoster,
   downloadRosterCsv,
@@ -18,9 +19,18 @@ import type {
 // ── Query keys ────────────────────────────────────────────────────────────────
 
 export const registrationKeys = {
+  hub:    ()                => ['registrations', 'hub']              as const,
   mine:   (eventId: string) => ['registrations', 'mine', eventId]    as const,
   roster: (eventId: string) => ['registrations', 'roster', eventId]  as const,
 };
+
+export function useMyRegistrationsHub() {
+  return useQuery({
+    queryKey: registrationKeys.hub(),
+    queryFn:  getMyRegistrationsHub,
+    staleTime: 30_000,
+  });
+}
 
 // ── Student: my registration ──────────────────────────────────────────────────
 
@@ -47,6 +57,7 @@ export function useCreateRegistration(eventId: string) {
     onSuccess: () => {
       // Invalidate own registration cache for this event
       queryClient.invalidateQueries({ queryKey: registrationKeys.mine(eventId) });
+      queryClient.invalidateQueries({ queryKey: registrationKeys.hub() });
     },
   });
 }
@@ -60,6 +71,7 @@ export function useUpdateRegistration(eventId: string) {
       updateRegistration(regId, input),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: registrationKeys.mine(eventId) });
+      queryClient.invalidateQueries({ queryKey: registrationKeys.hub() });
     },
   });
 }
