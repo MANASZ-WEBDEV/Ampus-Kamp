@@ -26,31 +26,27 @@ export const createCredentialSchema = z.object({
 // ── Edit pending credential ────────────────────────────────────────────────────
 
 export const editCredentialSchema = z.object({
-  body: z.object({
-    session:       z.string().trim().min(1).max(50).optional(),
-    year:          z.coerce.number().int().min(2000).max(2100).optional(),
-    tier:          z.enum(['pass', 'elite', 'elite_silver', 'elite_gold']).optional(),
-    certificateId: z.string().trim().min(1).max(100).optional(),
-  }).refine(
-    (data) => Object.keys(data).length > 0,
-    { message: 'At least one field must be provided.' },
-  ),
-});
+  session:       z.string().trim().min(1).max(50).optional(),
+  year:          z.coerce.number().int().min(2000).max(2100).optional(),
+  tier:          z.enum(['pass', 'elite', 'elite_silver', 'elite_gold']).optional(),
+  certificateId: z.string().trim().min(1).max(100).optional(),
+}).refine(
+  (data) => Object.keys(data).length > 0,
+  { message: 'At least one field must be provided.' },
+);
 
 // ── Verify credential (faculty+) ──────────────────────────────────────────────
 
 export const verifyCredentialSchema = z.object({
-  body: z.object({
-    verdict: z.enum(['verified', 'rejected']),
-    reason:  z.string().trim().max(500).optional(),
-  }).refine(
-    (data) => data.verdict === 'verified' || !!data.reason,
-    { message: 'reason is required when rejecting a credential.' },
-  ),
-});
+  verdict: z.enum(['verified', 'rejected']),
+  reason:  z.string().trim().max(500).optional(),
+}).refine(
+  (data) => data.verdict === 'verified' || !!data.reason,
+  { message: 'reason is required when rejecting a credential.' },
+);
 
 // ── Inferred types ────────────────────────────────────────────────────────────
 
 export type CreateCredentialBody = z.infer<typeof createCredentialSchema>['body'];
-export type EditCredentialBody   = z.infer<typeof editCredentialSchema>['body'];
-export type VerifyCredentialBody = z.infer<typeof verifyCredentialSchema>['body'];
+export type EditCredentialBody   = z.infer<typeof editCredentialSchema>;
+export type VerifyCredentialBody = z.infer<typeof verifyCredentialSchema>;
