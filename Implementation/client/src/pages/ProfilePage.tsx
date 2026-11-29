@@ -787,7 +787,7 @@ export default function ProfilePage() {
                           View Proof
                         </a>
                       )}
-                      {(status === 'pending' || status === 'verified') && (
+                      {status === 'pending' && (
                         <button
                           onClick={() => navigate('/achievements/add', { state: { edit: cred } })}
                           className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface text-sm font-medium transition-colors"
