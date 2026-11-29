@@ -304,11 +304,6 @@ export default function EventFeedPage() {
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0 flex-wrap">
-            <button id="events-subscribed-btn"
-              className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-lg text-label-lg shadow-sm transition-all">
-              <span className="material-symbols-outlined text-[18px] text-primary">bookmark_manager</span>
-              <span>Subscribed Feeds</span>
-            </button>
             <button id="propose-event-btn" onClick={() => navigate(isFaculty ? '/events/paste' : '/events/propose')}
               className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg shadow-md transition-all active:scale-[0.98]">
               <span className="material-symbols-outlined text-[20px]">add_circle</span>
