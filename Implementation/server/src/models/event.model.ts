@@ -38,6 +38,7 @@ export interface IEvent {
   fee?: string;
   prizePool?: string;
   link?: string;
+  bannerImageUrl?: string;
   summary?: string;
   coordinators?: Array<{
     name: string;
@@ -97,6 +98,7 @@ const eventSchema = new Schema<IEvent>(
     fee: { type: String, trim: true, default: undefined },
     prizePool: { type: String, trim: true, default: undefined },
     link: { type: String, trim: true, default: undefined },
+    bannerImageUrl: { type: String, trim: true, default: undefined },
     summary: { type: String, trim: true, maxlength: 200, default: undefined },
 
     coordinators: {

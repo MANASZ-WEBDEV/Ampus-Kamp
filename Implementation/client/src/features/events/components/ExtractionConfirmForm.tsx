@@ -15,6 +15,7 @@ import { useCreateEvent } from '../hooks/useCreateEvent';
 import { EVENTS_QUERY_KEY } from '../hooks/useEvents';
 import { publishEvent } from '../api/events.api';
 import { UncertainBadge } from './UncertainBadge';
+import { EventBannerUploader } from './EventBannerUploader';
 import type { ExtractionResult, ExtractedFields, EventType, Coordinator, RegistrationMode } from '../types';
 import type { CreateEventInput } from '../types';
 
@@ -638,6 +639,12 @@ export function ExtractionConfirmForm({ rawMessage, result, onBack }: Extraction
           {(form.summary ?? '').length}/200
         </span>
       </div>
+
+      {/* ── Event Banner Image ──────────────────────────────────────────── */}
+      <EventBannerUploader
+        value={form.bannerImageUrl ?? ''}
+        onChange={url => set('bannerImageUrl', url)}
+      />
 
       {/* ── Coordinators / Points of Contact ────────────────────────────── */}
       <div className="flex flex-col gap-2">

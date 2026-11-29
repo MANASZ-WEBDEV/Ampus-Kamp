@@ -73,6 +73,23 @@ export const proofUpload = multer({
  */
 export const singleProofUpload = proofUpload.single('proof');
 
+const BANNER_MIMES = new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp']);
+
+export const singleBannerUpload = multer({
+  storage: diskStorage,
+  fileFilter: (_req, file, cb) => {
+    if (BANNER_MIMES.has(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new AppError('Only PNG, JPEG, and WEBP images are accepted for event banners.', 422, 'INVALID_FILE_TYPE'));
+    }
+  },
+  limits: {
+    fileSize: MAX_SIZE_BYTES,
+    files:    1,
+  },
+}).single('banner');
+
 /** Absolute path for a stored proof file, relative to CWD */
 export function getProofUrl(filename: string): string {
   return `/uploads/${filename}`;
@@ -83,7 +100,10 @@ export function getProofUrl(filename: string): string {
  * CLOUDINARY_URL is configured and returns its HTTPS secure_url; otherwise
  * falls back to the local `/uploads/<filename>` path.
  */
-export async function uploadProofToStorage(file: Express.Multer.File): Promise<string> {
+export async function uploadProofToStorage(
+  file: Express.Multer.File,
+  folder = 'ampus/proofs',
+): Promise<string> {
   if (!env.CLOUDINARY_URL) {
     return getProofUrl(file.filename);
   }
@@ -97,7 +117,7 @@ export async function uploadProofToStorage(file: Express.Multer.File): Promise<s
 
   const isPdf = file.mimetype === 'application/pdf';
   const res = await cloudinary.uploader.upload(file.path, {
-    folder:        'ampus/proofs',
+    folder,
     resource_type: isPdf ? 'raw' : 'auto',
   });
   fs.unlink(file.path, () => {});

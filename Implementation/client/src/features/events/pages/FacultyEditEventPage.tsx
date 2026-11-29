@@ -8,6 +8,7 @@ import { useDeleteEvent } from '../hooks/useCreateEvent';
 import type { UpdateEventInput, RegistrationMode, Coordinator } from '../types';
 import { AppBar } from '@/components/layout/AppBar';
 import { EventTypeBadge } from '../components/EventStatusBadge';
+import { EventBannerUploader } from '../components/EventBannerUploader';
 
 const BRANCH_OPTIONS = ['CSE', 'CSIT', 'IT', 'ECE', 'ME', 'CE', 'EE'];
 const YEAR_OPTIONS   = [1, 2, 3, 4];
@@ -45,6 +46,7 @@ export default function FacultyEditEventPage() {
       fee:              event.fee,
       prizePool:        event.prizePool,
       link:             event.link,
+      bannerImageUrl:   event.bannerImageUrl,
       summary:          event.summary,
       requiresFemale:   event.requiresFemale ?? false,
       registrationMode: event.registrationMode,
@@ -338,6 +340,12 @@ export default function FacultyEditEventPage() {
               className="w-full px-4 py-3 bg-surface-container-low text-on-surface font-body-md text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all shadow-sm resize-none disabled:opacity-60"
             />
           </div>
+
+          {/* Event Banner Image */}
+          <EventBannerUploader
+            value={form.bannerImageUrl ?? ''}
+            onChange={url => set('bannerImageUrl', url)}
+          />
 
           {/* Eligibility: branches */}
           <div>

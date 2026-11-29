@@ -49,6 +49,7 @@ export interface EventCard {
   fee?: string;
   prizePool?: string;
   link?: string;
+  bannerImageUrl?: string;
   summary?: string;
   coordinators?: IEvent['coordinators'];
   requiresFemale?: boolean;
@@ -113,6 +114,7 @@ function toEventCard(
     fee: doc.fee,
     prizePool: doc.prizePool,
     link: doc.link,
+    bannerImageUrl: doc.bannerImageUrl,
     summary: doc.summary,
     coordinators: doc.coordinators,
     requiresFemale: doc.requiresFemale ?? false,
@@ -399,6 +401,7 @@ export async function createEvent(actor: AuthUser, body: CreateEventBody): Promi
 
   // link: treat empty string as "no link"
   const link = body.link === '' ? undefined : body.link;
+  const bannerImageUrl = body.bannerImageUrl === '' ? undefined : body.bannerImageUrl;
 
   const event = await Event.create({
     title: body.title,
@@ -411,6 +414,7 @@ export async function createEvent(actor: AuthUser, body: CreateEventBody): Promi
     fee: body.fee,
     prizePool: body.prizePool,
     link,
+    bannerImageUrl,
     summary: body.summary,
     coordinators: body.coordinators,
     requiresFemale: body.requiresFemale ?? false,
@@ -467,6 +471,8 @@ export async function updateEvent(
 
   // Merge update
   const link = body.link === '' ? undefined : body.link;
+  const bannerImageUrl =
+    body.bannerImageUrl === '' ? undefined : body.bannerImageUrl;
   const updates: Partial<IEvent> = {
     ...(body.title !== undefined && { title: body.title }),
     ...(body.type !== undefined && { type: body.type }),
@@ -478,6 +484,7 @@ export async function updateEvent(
     ...(body.fee !== undefined && { fee: body.fee }),
     ...(body.prizePool !== undefined && { prizePool: body.prizePool }),
     ...(link !== undefined && { link }),
+    ...(body.bannerImageUrl !== undefined && { bannerImageUrl }),
     ...(body.summary !== undefined && { summary: body.summary }),
     ...(body.coordinators !== undefined && { coordinators: body.coordinators }),
     ...(body.requiresFemale !== undefined && { requiresFemale: body.requiresFemale }),

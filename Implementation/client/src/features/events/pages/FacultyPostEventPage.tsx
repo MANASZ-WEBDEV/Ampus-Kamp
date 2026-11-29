@@ -8,6 +8,7 @@ import type { CreateEventInput, EventType, Coordinator, RegistrationMode } from 
 import { useAuth } from '@/features/auth/context/AuthContext';
 import { AppBar } from '@/components/layout/AppBar';
 import { BottomNav } from '@/components/layout/BottomNav';
+import { EventBannerUploader } from '../components/EventBannerUploader';
 
 // ── Constants (matches ExtractionConfirmForm & server schema) ─────────────────
 
@@ -502,6 +503,12 @@ export default function FacultyPostEventPage() {
                 {(form.summary ?? '').length}/200
               </span>
             </div>
+
+            {/* Banner Image */}
+            <EventBannerUploader
+              value={form.bannerImageUrl ?? ''}
+              onChange={url => set('bannerImageUrl', url)}
+            />
 
             {/* Coordinators */}
             <div className="flex flex-col gap-2">

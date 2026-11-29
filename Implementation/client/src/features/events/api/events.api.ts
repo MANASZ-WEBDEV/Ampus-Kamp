@@ -58,6 +58,14 @@ export async function updateEvent(id: string, body: UpdateEventInput): Promise<E
   return res.data.data;
 }
 
+/** POST /events/banner — upload event banner image (PNG/JPG/WEBP) */
+export async function uploadEventBanner(file: File): Promise<string> {
+  const form = new FormData();
+  form.append('banner', file);
+  const res = await apiClient.post<{ data: { url: string } }>('/events/banner', form);
+  return res.data.data.url;
+}
+
 /** PATCH /events/:id/publish — publish a draft */
 export async function publishEvent(id: string): Promise<EventDetail> {
   const res = await apiClient.patch<{ data: EventDetail }>(`/events/${id}/publish`);

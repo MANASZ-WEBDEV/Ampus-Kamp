@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { requireAuth, requireRole, validate } from '@/shared/middleware';
+import { singleBannerUpload } from '@/shared/upload';
 import { createEventSchema, updateEventSchema, listEventsSchema } from './event.schema';
 import { extractRequestSchema } from './extraction/extraction.schema';
 import { extractEvent } from './extraction/extraction.controller';
@@ -35,6 +36,15 @@ eventsRouter.get(
 );
 
 // ── Faculty / admin only ──────────────────────────────────────────────────────
+
+// POST /api/v1/events/banner — upload event banner image (PNG/JPG/WEBP)
+eventsRouter.post(
+  '/banner',
+  requireAuth,
+  requireRole(['faculty', 'dept_head', 'admin']),
+  singleBannerUpload,
+  ctrl.uploadBanner,
+);
 
 // POST /api/v1/events — create draft
 eventsRouter.post(

@@ -57,6 +57,7 @@ export const createEventSchema = z
     fee: z.string().max(100).trim().optional(),
     prizePool: z.string().max(100).trim().optional(),
     link: httpUrl,
+    bannerImageUrl: z.string().max(1000).trim().optional().or(z.literal('')),
     summary: z.string().max(200).trim().optional(),
 
     coordinators: z
@@ -138,6 +139,7 @@ const updateEventObject = z.object({
   fee: z.string().max(100).trim().optional(),
   prizePool: z.string().max(100).trim().optional(),
   link: httpUrl,
+  bannerImageUrl: z.string().max(1000).trim().optional().or(z.literal('')),
   summary: z.string().max(200).trim().optional(),
   coordinators: z
     .array(

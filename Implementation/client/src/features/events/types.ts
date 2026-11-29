@@ -101,6 +101,7 @@ export interface CreateEventInput {
   fee?: string;
   prizePool?: string;
   link?: string;
+  bannerImageUrl?: string;
   summary?: string;
   registrationMode?: RegistrationMode;
   registrationDeadline?: string;

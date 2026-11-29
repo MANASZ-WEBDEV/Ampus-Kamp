@@ -1,8 +1,20 @@
 import type { Response } from 'express';
 import { asyncHandler } from '@/shared/utils';
+import { AppError } from '@/shared/errors';
+import { uploadProofToStorage } from '@/shared/upload';
 import type { AuthRequest } from '@/shared/types';
 import * as eventService from './event.service';
 import type { ListEventsQuery } from './event.schema';
+
+// ── POST /api/v1/events/banner ────────────────────────────────────────────────
+
+export const uploadBanner = asyncHandler<AuthRequest>(async (req, res: Response) => {
+  if (!req.file) {
+    throw new AppError('Banner image file is required.', 400, 'FILE_REQUIRED');
+  }
+  const url = await uploadProofToStorage(req.file, 'ampus/banners');
+  res.status(200).json({ data: { url } });
+});
 
 // ── GET /api/v1/events ────────────────────────────────────────────────────────
 
