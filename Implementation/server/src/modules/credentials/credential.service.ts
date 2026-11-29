@@ -188,7 +188,25 @@ export async function getPendingQueue(user: AuthUser) {
     })
     .sort({ createdAt: 1 })   // oldest first
     .populate('studentId', 'name enrollmentNo')
-    .populate('courseId', 'name issuer')
+    .populate('courseId', 'name issuer category')
+    .lean();
+}
+
+// ── getMyApprovals ────────────────────────────────────────────────────────────
+
+/**
+ * getMyApprovals — returns certificates verified/approved by the logged-in
+ * faculty member, newest-first, populated with student & course metadata.
+ */
+export async function getMyApprovals(user: AuthUser) {
+  return Credential
+    .find({
+      'verification.verifiedBy': new mongoose.Types.ObjectId(user.id),
+      'verification.status':     'verified',
+    })
+    .sort({ 'verification.verifiedAt': -1, updatedAt: -1 })
+    .populate('studentId', 'name enrollmentNo')
+    .populate('courseId', 'name issuer category')
     .lean();
 }
 

@@ -27,6 +27,14 @@ credentialsRouter.get(
   ctrl.getPendingQueue,
 );
 
+// GET /api/v1/credentials/approvals — certificates approved by this faculty
+credentialsRouter.get(
+  '/approvals',
+  requireAuth,
+  requireRole(['faculty', 'dept_head', 'admin']),
+  ctrl.getMyApprovals,
+);
+
 // POST /api/v1/credentials/extract — AI + QR auto-fill from certificate file
 credentialsRouter.post(
   '/extract',

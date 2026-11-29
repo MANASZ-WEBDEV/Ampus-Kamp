@@ -7,6 +7,7 @@ import {
   createCredential,
   getMyCredentials,
   getPendingCredentials,
+  getMyApprovals,
   editCredential,
   verifyCredential,
   createParticipation,
@@ -24,8 +25,9 @@ import type {
 
 export const credentialKeys = {
   courses:      (q?: string, category?: string) => ['courses', q, category]  as const,
-  mine:         ()                               => ['credentials', 'me']     as const,
-  pending:      ()                               => ['credentials', 'pending'] as const,
+  mine:         ()                               => ['credentials', 'me']        as const,
+  pending:      ()                               => ['credentials', 'pending']   as const,
+  approvals:    ()                               => ['credentials', 'approvals'] as const,
   participations: ()                             => ['participations', 'me']  as const,
 };
 
@@ -62,6 +64,15 @@ export function usePendingCredentials() {
     queryFn:  getPendingCredentials,
     staleTime: 10_000,
     refetchInterval: 30_000,  // auto-refresh every 30s
+  });
+}
+
+/** Faculty: certificates approved by this faculty member */
+export function useMyApprovals() {
+  return useQuery({
+    queryKey: credentialKeys.approvals(),
+    queryFn:  getMyApprovals,
+    staleTime: 15_000,
   });
 }
 
@@ -102,6 +113,7 @@ export function useVerifyCredential() {
       verifyCredential(id, input),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: credentialKeys.pending() });
+      queryClient.invalidateQueries({ queryKey: credentialKeys.approvals() });
     },
   });
 }
@@ -127,6 +139,7 @@ export function useVerifyParticipation() {
       verifyParticipation(id, input),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: credentialKeys.pending() });
+      queryClient.invalidateQueries({ queryKey: credentialKeys.approvals() });
     },
   });
 }

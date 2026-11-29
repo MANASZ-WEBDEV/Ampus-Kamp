@@ -45,6 +45,13 @@ export const getPendingQueue = asyncHandler<AuthRequest>(async (req, res: Respon
   res.status(200).json({ data: result });
 });
 
+// ── GET /api/v1/credentials/approvals (faculty+) ──────────────────────────────
+
+export const getMyApprovals = asyncHandler<AuthRequest>(async (req, res: Response) => {
+  const result = await svc.getMyApprovals(req.user);
+  res.status(200).json({ data: result });
+});
+
 // ── PATCH /api/v1/credentials/:id (student — edit pending) ────────────────────
 
 export const editCredential = asyncHandler<AuthRequest>(async (req, res: Response) => {

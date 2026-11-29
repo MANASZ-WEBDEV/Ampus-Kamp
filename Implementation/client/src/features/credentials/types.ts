@@ -33,7 +33,7 @@ export interface Credential {
   _id: string;
   studentId: string | { _id: string; name: string; enrollmentNo?: string };
   department: string;
-  courseId?: string | { _id: string; name: string; issuer?: string };
+  courseId?: string | { _id: string; name: string; issuer?: string; category?: string };
   otherCourseName?: string;
   issuer: string;
   session: string;

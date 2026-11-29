@@ -76,6 +76,12 @@ export async function getPendingCredentials(): Promise<Credential[]> {
   return res.data.data;
 }
 
+/** GET /api/v1/credentials/approvals — certificates approved by current faculty */
+export async function getMyApprovals(): Promise<Credential[]> {
+  const res = await apiClient.get<{ data: Credential[] }>('/credentials/approvals');
+  return res.data.data;
+}
+
 /** PATCH /api/v1/credentials/:id — student edits pending credential */
 export async function editCredential(
   credentialId: string,
