@@ -1,213 +1,295 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { AppBar } from '@/components/layout/AppBar';
+import { BottomNav } from '@/components/layout/BottomNav';
+import { useAuth } from '@/features/auth/context/AuthContext';
+import { useMyPoints } from '@/features/analytics/hooks/useAnalytics';
+import { PointsTrendChart } from '@/features/analytics/components/PointsTrendChart';
 import { useMyCredentials } from '../hooks/useCredentials';
-import { CredentialCard }   from '../components/CredentialCard';
-import type { Credential }  from '../types';
+import { CredentialCard } from '../components/CredentialCard';
 
 const TABS = [
-  { key: 'all',      label: 'All' },
-  { key: 'verified', label: 'Verified' },
-  { key: 'pending',  label: 'Pending' },
-  { key: 'rejected', label: 'Rejected' },
+  { key: 'all', label: 'All', icon: 'apps' },
+  { key: 'verified', label: 'Verified', icon: 'verified' },
+  { key: 'pending', label: 'Pending', icon: 'schedule' },
+  { key: 'rejected', label: 'Rejected', icon: 'cancel' },
 ] as const;
 
 type TabKey = typeof TABS[number]['key'];
 
+function KpiCard({
+  label,
+  value,
+  unit,
+  sub,
+  icon,
+}: {
+  label: string;
+  value: string | number;
+  unit?: string;
+  sub: string;
+  icon: string;
+}) {
+  return (
+    <div className="bg-surface-container-lowest rounded-2xl p-4 sm:p-5 border border-outline-variant/25 shadow-sm flex flex-col justify-between gap-2.5">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-outline">
+          {label}
+        </span>
+        <span className="w-8 h-8 rounded-lg bg-surface-container-low border border-outline-variant/20 flex items-center justify-center text-on-surface-variant">
+          <span className="material-symbols-outlined text-[17px]">{icon}</span>
+        </span>
+      </div>
+      <div className="flex items-baseline gap-1.5">
+        <span className="font-headline-lg text-2xl sm:text-[1.75rem] font-bold text-on-surface tabular-nums leading-none">
+          {value}
+        </span>
+        {unit && (
+          <span className="text-xs font-bold text-on-surface-variant uppercase">{unit}</span>
+        )}
+      </div>
+      <p className="text-xs text-on-surface-variant truncate">{sub}</p>
+    </div>
+  );
+}
+
 /**
  * MyAchievementsPage  /badges
- * Student's credential + badge collection.
+ * Credential & achievement portfolio for students and staff.
  */
 export default function MyAchievementsPage() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { data: credentials = [], isLoading, error, refetch } = useMyCredentials();
+  const { data: myPoints } = useMyPoints();
 
   const [activeTab, setActiveTab] = useState<TabKey>('all');
-  const [editTarget, setEditTarget] = useState<Credential | null>(null);
-
-  const filtered = activeTab === 'all'
-    ? credentials
-    : credentials.filter(c => c.verification.status === activeTab);
+  const [search, setSearch] = useState('');
 
   const counts = {
+    all: credentials.length,
     verified: credentials.filter(c => c.verification.status === 'verified').length,
-    pending:  credentials.filter(c => c.verification.status === 'pending').length,
+    pending: credentials.filter(c => c.verification.status === 'pending').length,
     rejected: credentials.filter(c => c.verification.status === 'rejected').length,
   };
 
+  const filtered = credentials.filter(c => {
+    if (activeTab !== 'all' && c.verification.status !== activeTab) return false;
+    const q = search.trim().toLowerCase();
+    if (!q) return true;
+    const title =
+      (typeof c.courseId === 'object' && c.courseId?.name) ||
+      c.otherCourseName ||
+      c.issuer;
+    return (
+      title.toLowerCase().includes(q) ||
+      c.issuer.toLowerCase().includes(q) ||
+      c.certificateId.toLowerCase().includes(q)
+    );
+  });
+
+  const isStaff = user?.role !== 'student';
+
   return (
-    <div className="min-h-screen bg-surface pb-24">
-      {/* ── Hero header ── */}
-      <div className="bg-gradient-to-br from-primary/90 to-primary-container/80 px-5 pt-14 pb-8">
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <h1 className="font-headline-md text-2xl font-bold text-on-primary leading-tight">
-              My Achievements
-            </h1>
-            <p className="text-on-primary/80 text-sm mt-1">
-              {credentials.length} credential{credentials.length !== 1 ? 's' : ''} uploaded
-            </p>
+    <div className="min-h-screen bg-background pb-24 md:pb-12">
+      <AppBar subtitle="Achievements & Badges" />
+
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+        {/* ── Breadcrumb + Status ─────────────────────────────────────────── */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 text-xs text-on-surface-variant">
+            <button
+              type="button"
+              onClick={() => navigate('/')}
+              className="hover:text-primary transition-colors"
+            >
+              Campus Portal
+            </button>
+            <span className="material-symbols-outlined text-[14px]">chevron_right</span>
+            <span className="font-semibold text-on-surface">Achievements &amp; Badges</span>
           </div>
-          <span
-            className="material-symbols-outlined text-[44px] text-on-primary/30"
-            style={{ fontVariationSettings: "'FILL' 1" }}
-          >
-            military_tech
+
+          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-lowest border border-outline-variant/25 text-[11px] font-medium text-on-surface-variant w-fit">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+            {user?.name ?? 'Account'} · {typeof user?.department === 'object' && user.department?.code ? user.department.code : 'Campus'}
           </span>
         </div>
 
-        {/* Stats row */}
-        <div className="grid grid-cols-3 gap-2">
-          {([
-            { label: 'Verified',  value: counts.verified,  color: 'text-on-primary' },
-            { label: 'Pending',   value: counts.pending,   color: 'text-on-primary/80' },
-            { label: 'Rejected',  value: counts.rejected,  color: 'text-on-primary/60' },
-          ]).map(stat => (
-            <div key={stat.label}
-                 className="bg-on-primary/10 rounded-xl px-3 py-2.5 text-center">
-              <p className={`text-2xl font-bold ${stat.color}`}>{stat.value}</p>
-              <p className="text-on-primary/70 text-xs font-medium uppercase tracking-wide">
-                {stat.label}
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
+        {/* ── Hero Header & Primary CTA ───────────────────────────────────── */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-widest text-primary mb-1 flex items-center gap-1.5">
+              <span className="material-symbols-outlined text-[14px]">military_tech</span>
+              Verified Credential Portfolio
+            </p>
+            <h1 className="font-headline-xl text-2xl sm:text-4xl font-bold text-on-surface tracking-tight leading-tight">
+              My Achievements
+            </h1>
+            <p className="text-sm text-on-surface-variant mt-1 max-w-2xl">
+              {isStaff
+                ? 'Track your verified certifications and conducted events contributing to your leaderboard standing.'
+                : 'Manage your submitted certifications, track faculty verification status, and monitor earned activity points.'}
+            </p>
+          </div>
 
-      {/* ── Tabs ── */}
-      <div className="sticky top-0 z-10 bg-surface/95 backdrop-blur-xl border-b border-outline-variant/20">
-        <div className="flex px-4 gap-1 overflow-x-auto scrollbar-hide">
-          {TABS.map(tab => (
+          <div className="flex items-center gap-2.5 shrink-0">
             <button
-              key={tab.key}
-              onClick={() => setActiveTab(tab.key)}
-              className={`flex items-center gap-1.5 px-4 py-3 text-sm font-medium whitespace-nowrap
-                border-b-2 transition-all
-                ${activeTab === tab.key
-                  ? 'border-primary text-primary'
-                  : 'border-transparent text-on-surface-variant hover:text-on-surface'
-                }`}
+              type="button"
+              onClick={() => navigate('/profile')}
+              className="px-3.5 py-2.5 rounded-xl border border-outline-variant/30 bg-surface-container-lowest text-on-surface text-xs font-semibold shadow-sm hover:bg-surface-container transition-colors"
             >
-              {tab.label}
-              {tab.key !== 'all' && counts[tab.key as keyof typeof counts] > 0 && (
-                <span className={`text-xs px-1.5 py-0.5 rounded-full font-semibold
-                  ${activeTab === tab.key ? 'bg-primary text-on-primary' : 'bg-surface-container text-on-surface-variant'}`}>
-                  {counts[tab.key as keyof typeof counts]}
-                </span>
-              )}
+              View Profile
             </button>
-          ))}
+            <button
+              id="fab-add-achievement"
+              type="button"
+              onClick={() => navigate('/achievements/add')}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-on-primary text-xs font-semibold shadow-sm hover:bg-primary-container transition-colors"
+            >
+              <span className="material-symbols-outlined text-[17px]">add_circle</span>
+              Add Achievement
+            </button>
+          </div>
         </div>
-      </div>
 
-      <div className="px-4 py-4">
-        {/* Loading */}
-        {isLoading && (
-          <div className="space-y-3">
-            {[1, 2, 3].map(i => (
-              <div key={i} className="h-36 rounded-2xl bg-surface-container animate-pulse" />
+        {/* ── 4-KPI Strip ─────────────────────────────────────────────────── */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <KpiCard
+            label="Total Activity Points"
+            value={myPoints?.totalPoints ?? 0}
+            unit="pts"
+            sub={
+              isStaff
+                ? `${myPoints?.eventPoints ?? 0} evt + ${myPoints?.credentialPoints ?? 0} cert pts`
+                : `${myPoints?.verifiedCount ?? counts.verified} verified cert${counts.verified === 1 ? '' : 's'}`
+            }
+            icon="stars"
+          />
+          <KpiCard
+            label="Verified"
+            value={counts.verified}
+            unit="certs"
+            sub="Approved & counted in ranking"
+            icon="verified"
+          />
+          <KpiCard
+            label="Pending Review"
+            value={counts.pending}
+            unit="in queue"
+            sub="Editable until verified"
+            icon="schedule"
+          />
+          <KpiCard
+            label="Needs Resubmit"
+            value={counts.rejected}
+            unit="rejected"
+            sub="Review faculty note to fix"
+            icon="error_outline"
+          />
+        </div>
+
+        {/* ── Filter & Search Bar ─────────────────────────────────────────── */}
+        <div className="bg-surface-container-lowest rounded-2xl px-4 py-3 border border-outline-variant/25 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {TABS.map(tab => {
+              const active = activeTab === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setActiveTab(tab.key)}
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${active
+                      ? 'bg-primary text-on-primary shadow-sm'
+                      : 'bg-surface-container-low text-on-surface-variant hover:text-on-surface'
+                    }`}
+                >
+                  <span className="material-symbols-outlined text-[15px]">{tab.icon}</span>
+                  {tab.label}
+                  <span
+                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${active ? 'bg-on-primary/20 text-on-primary' : 'bg-surface-container text-outline'
+                      }`}
+                  >
+                    {counts[tab.key]}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="relative sm:w-72">
+            <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[17px]">
+              search
+            </span>
+            <input
+              type="search"
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              placeholder="Search course, issuer, or cert ID…"
+              className="w-full h-9 pl-9 pr-3 rounded-xl bg-surface-container-low text-xs text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary/25"
+            />
+          </div>
+        </div>
+
+        {/* ── Credentials Grid ────────────────────────────────────────────── */}
+        {isLoading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {[1, 2, 3, 4].map(i => (
+              <div key={i} className="h-44 rounded-2xl bg-surface-container-lowest border border-outline-variant/25 animate-pulse" />
             ))}
           </div>
-        )}
-
-        {/* Error */}
-        {error && (
-          <div className="p-4 rounded-2xl bg-error-container text-on-error-container text-sm flex items-start gap-3">
-            <span className="material-symbols-outlined text-[20px] shrink-0">error</span>
+        ) : error ? (
+          <div className="p-5 rounded-2xl bg-error-container/40 border border-error/25 text-sm flex items-start gap-3">
+            <span className="material-symbols-outlined text-[20px] text-error shrink-0">error</span>
             <div>
-              <p className="font-semibold">Failed to load credentials</p>
-              <button onClick={() => refetch()} className="mt-1 underline text-xs">Retry</button>
+              <p className="font-semibold text-on-surface">Failed to load credentials</p>
+              <button type="button" onClick={() => refetch()} className="mt-1 underline text-xs text-primary font-semibold">
+                Retry
+              </button>
             </div>
           </div>
-        )}
-
-        {/* Empty */}
-        {!isLoading && !error && filtered.length === 0 && (
-          <div className="flex flex-col items-center justify-center py-16 text-center gap-4">
-            <div className="w-20 h-20 rounded-full bg-primary/8 flex items-center justify-center">
-              <span className="material-symbols-outlined text-[44px] text-primary/40"
-                    style={{ fontVariationSettings: "'FILL' 1" }}>
-                military_tech
-              </span>
+        ) : filtered.length === 0 ? (
+          <div className="bg-surface-container-lowest rounded-2xl border border-outline-variant/25 p-12 text-center flex flex-col items-center gap-3">
+            <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center text-primary">
+              <span className="material-symbols-outlined text-[32px]">military_tech</span>
             </div>
             <div>
               <p className="font-semibold text-on-surface">
-                {activeTab === 'all' ? 'No achievements yet' : `No ${activeTab} credentials`}
+                {credentials.length === 0 ? 'No achievements yet' : 'No matching achievements'}
               </p>
               <p className="text-sm text-on-surface-variant mt-1">
-                {activeTab === 'all'
-                  ? 'Upload your first certificate to get started!'
-                  : `You don't have any ${activeTab} credentials.`}
+                {credentials.length === 0
+                  ? 'Upload your first certificate to earn verified points.'
+                  : 'Try switching tabs or clearing your search filter.'}
               </p>
             </div>
-            {activeTab === 'all' && (
+            {credentials.length === 0 && (
               <button
+                type="button"
                 onClick={() => navigate('/achievements/add')}
-                className="px-6 py-2.5 rounded-xl bg-primary text-on-primary text-sm font-semibold
-                           hover:bg-primary/90 active:scale-[0.99] transition-all"
+                className="mt-1 px-5 py-2.5 rounded-xl bg-primary text-on-primary text-xs font-semibold hover:bg-primary-container transition-colors"
               >
-                Upload Certificate
+                Add Achievement
               </button>
             )}
           </div>
-        )}
-
-        {/* List */}
-        {!isLoading && !error && filtered.length > 0 && (
-          <div className="space-y-3">
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {filtered.map(cred => (
               <CredentialCard
                 key={cred._id}
                 credential={cred}
-                onEdit={setEditTarget}
-                onResubmit={() => navigate('/achievements/add', { state: { resubmit: cred } })}
+                onEdit={c => navigate('/achievements/add', { state: { edit: c } })}
+                onResubmit={c => navigate('/achievements/add', { state: { resubmit: c } })}
               />
             ))}
           </div>
         )}
-      </div>
 
-      {/* FAB: Add credential */}
-      <button
-        id="fab-add-achievement"
-        onClick={() => navigate('/achievements/add')}
-        className="fixed bottom-20 right-4 z-30 w-14 h-14 rounded-full bg-primary text-on-primary
-                   shadow-[0_8px_20px_rgba(17,94,89,0.35)] flex items-center justify-center
-                   hover:scale-105 active:scale-95 transition-all"
-        aria-label="Add certificate"
-      >
-        <span className="material-symbols-outlined text-[26px]">add</span>
-      </button>
+        {/* ── Points Timeline ─────────────────────────────────────────────── */}
+        <PointsTrendChart scope="me" title="My Points Over Time" />
+      </main>
 
-      {/* Edit modal placeholder — uses the same form but pre-filled */}
-      {editTarget && (
-        <div className="fixed inset-0 z-50 flex items-end">
-          <div className="fixed inset-0 bg-scrim/30 backdrop-blur-sm" onClick={() => setEditTarget(null)} />
-          <div className="relative z-10 w-full bg-surface rounded-t-3xl p-6"
-               style={{ animation: 'slideUpFade 200ms ease-out' }}>
-            <h3 className="font-semibold text-on-surface mb-3">Edit pending credential</h3>
-            <p className="text-sm text-on-surface-variant">
-              Editing a verified credential will reset it back to <em>pending</em> review.
-            </p>
-            <div className="mt-4 flex gap-2">
-              <button
-                onClick={() => setEditTarget(null)}
-                className="flex-1 py-2.5 rounded-xl border border-outline-variant/40 text-sm text-on-surface-variant"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() => {
-                  navigate('/achievements/add', { state: { edit: editTarget } });
-                  setEditTarget(null);
-                }}
-                className="flex-1 py-2.5 rounded-xl bg-primary text-on-primary text-sm font-semibold"
-              >
-                Continue
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <BottomNav />
     </div>
   );
 }
