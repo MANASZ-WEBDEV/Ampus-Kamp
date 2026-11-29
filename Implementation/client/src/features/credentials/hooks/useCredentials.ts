@@ -41,7 +41,7 @@ export function useCourseSearch(q?: string, category?: string) {
   return useQuery({
     queryKey: credentialKeys.courses(q, category),
     queryFn:  () => searchCourses(q, category),
-    enabled:  true,   // always load; when q='' returns all/top results
+    enabled:  Boolean(q && q.trim().length > 0),
     staleTime: 60_000, // catalog changes rarely
   });
 }

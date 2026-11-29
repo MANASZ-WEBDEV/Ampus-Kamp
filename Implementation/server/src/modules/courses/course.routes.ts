@@ -10,7 +10,7 @@ coursesRouter.get(
   '/',
   requireAuth,
   requireRole(['student', 'faculty', 'dept_head', 'admin']),
-  validate(searchCourseSchema),
+  validate(searchCourseSchema.shape.query, 'query'),
   ctrl.searchCourses,
 );
 

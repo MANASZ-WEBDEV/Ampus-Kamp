@@ -16,24 +16,22 @@ export async function searchCourses(
   const filter: Record<string, unknown> = { active: true };
 
   if (q && q.trim()) {
-    filter['$text'] = { $search: q.trim() };
+    const escaped = q.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp(escaped, 'i');
+    filter['$or'] = [
+      { name: re },
+      { aliases: re },
+      { issuer: re },
+      { code: re },
+    ];
   }
   if (category) {
     filter['category'] = category;
   }
 
-  const projection = q?.trim()
-    ? { score: { $meta: 'textScore' } }
-    : {};
-
-  const sort = q?.trim()
-    ? { score: { $meta: 'textScore' } }
-    : { issuer: 1, name: 1 };
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return Course
-    .find(filter, projection)
-    .sort(sort as any)   // sort object shape varies between text-score and index sorts
+    .find(filter)
+    .sort({ issuer: 1, name: 1 })
     .limit(limit)
     .lean();
 }

@@ -356,60 +356,73 @@ export default function AddAchievementPage() {
                       />
                     </div>
 
-                    <div className="max-h-48 overflow-y-auto rounded-xl border border-outline-variant/20 divide-y divide-outline-variant/10">
-                      {coursesLoading ? (
-                        <div className="p-3 text-sm text-on-surface-variant">Loading course catalog…</div>
-                      ) : (
-                        <>
-                          {courses.map(c => {
-                            const active = selectedCourse?._id === c._id;
-                            return (
-                              <button
-                                key={c._id}
-                                type="button"
-                                onClick={() => handleSelectCourse(c)}
-                                className={`w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-3 transition-colors ${
-                                  active ? 'bg-primary/10 text-primary' : 'hover:bg-surface-container-low'
-                                }`}
-                              >
-                                <div className="min-w-0">
-                                  <p className="text-sm font-semibold truncate">
-                                    {c.issuer} — {c.name}
-                                  </p>
-                                  <p className="text-xs text-on-surface-variant truncate">
-                                    {c.category} · {c.verificationMethod === 'issuer_qr' ? 'QR Auto-Verify' : 'Faculty Verify'}
-                                  </p>
-                                </div>
-                                {active && (
-                                  <span className="material-symbols-outlined text-[18px] text-primary shrink-0">
-                                    check_circle
-                                  </span>
-                                )}
-                              </button>
-                            );
-                          })}
-                          <button
-                            type="button"
-                            onClick={handleSelectOther}
-                            className={`w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-3 transition-colors ${
-                              selectedCourse === null ? 'bg-primary/10 text-primary' : 'hover:bg-surface-container-low'
-                            }`}
-                          >
-                            <div>
-                              <p className="text-sm font-semibold">Other / Unlisted Course</p>
-                              <p className="text-xs text-on-surface-variant">
-                                Enter course name &amp; issuer manually (verified by admin/faculty)
-                              </p>
-                            </div>
-                            {selectedCourse === null && (
-                              <span className="material-symbols-outlined text-[18px] text-primary shrink-0">
-                                check_circle
-                              </span>
-                            )}
-                          </button>
-                        </>
-                      )}
-                    </div>
+                    {courseQuery.trim().length > 0 ? (
+                      <div className="max-h-48 overflow-y-auto rounded-xl border border-outline-variant/20 divide-y divide-outline-variant/10">
+                        {coursesLoading ? (
+                          <div className="p-3 text-sm text-on-surface-variant">Loading course catalog…</div>
+                        ) : (
+                          <>
+                            {courses.map(c => {
+                              const active = selectedCourse?._id === c._id;
+                              return (
+                                <button
+                                  key={c._id}
+                                  type="button"
+                                  onClick={() => handleSelectCourse(c)}
+                                  className={`w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-3 transition-colors ${
+                                    active ? 'bg-primary/10 text-primary' : 'hover:bg-surface-container-low'
+                                  }`}
+                                >
+                                  <div className="min-w-0">
+                                    <p className="text-sm font-semibold truncate">
+                                      {c.issuer} — {c.name}
+                                    </p>
+                                    <p className="text-xs text-on-surface-variant truncate">
+                                      {c.category} · {c.verificationMethod === 'issuer_qr' ? 'QR Auto-Verify' : 'Faculty Verify'}
+                                    </p>
+                                  </div>
+                                  {active && (
+                                    <span className="material-symbols-outlined text-[18px] text-primary shrink-0">
+                                      check_circle
+                                    </span>
+                                  )}
+                                </button>
+                              );
+                            })}
+                            <button
+                              type="button"
+                              onClick={handleSelectOther}
+                              className={`w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-3 transition-colors ${
+                                selectedCourse === null ? 'bg-primary/10 text-primary' : 'hover:bg-surface-container-low'
+                              }`}
+                            >
+                              <div>
+                                <p className="text-sm font-semibold">Other / Unlisted Course</p>
+                                <p className="text-xs text-on-surface-variant">
+                                  Enter course name &amp; issuer manually (verified by admin/faculty)
+                                </p>
+                              </div>
+                              {selectedCourse === null && (
+                                <span className="material-symbols-outlined text-[18px] text-primary shrink-0">
+                                  check_circle
+                                </span>
+                              )}
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-between px-1 text-xs text-on-surface-variant">
+                        <span>Start typing a course name to search the catalog.</span>
+                        <button
+                          type="button"
+                          onClick={handleSelectOther}
+                          className="font-semibold text-primary hover:underline"
+                        >
+                          Enter manually
+                        </button>
+                      </div>
+                    )}
                   </>
                 )}
 
