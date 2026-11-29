@@ -87,6 +87,7 @@ export default function AddAchievementPage() {
 
   const [category, setCategory]             = useState<CategoryId>('nptel');
   const [courseQuery, setCourseQuery]       = useState('');
+  const [highlightedIdx, setHighlightedIdx] = useState(0);
   const [selectedCourse, setSelectedCourse] = useState<Course | null | undefined>(initialCourse);
   const [otherName, setOtherName]           = useState(editCred?.otherCourseName ?? '');
   const [issuer, setIssuer]                 = useState(editCred?.issuer ?? '');
@@ -128,6 +129,7 @@ export default function AddAchievementPage() {
 
   function handleSelectCourse(course: Course) {
     setSelectedCourse(course);
+    setCourseQuery(`${course.issuer} — ${course.name}`);
     setIssuer(course.issuer);
     setFormError('');
   }
@@ -350,27 +352,68 @@ export default function AddAchievementPage() {
                       <input
                         type="text"
                         value={courseQuery}
-                        onChange={e => setCourseQuery(e.target.value)}
+                        onChange={e => {
+                          setCourseQuery(e.target.value);
+                          setHighlightedIdx(0);
+                          if (selectedCourse) setSelectedCourse(undefined);
+                        }}
+                        onKeyDown={e => {
+                          if (!courseQuery.trim() || coursesLoading || selectedCourse) return;
+                          const total = courses.length + 1; // +1 for "Other / Unlisted Course"
+                          if (e.key === 'ArrowDown') {
+                            e.preventDefault();
+                            setHighlightedIdx(prev => (prev + 1) % total);
+                          } else if (e.key === 'ArrowUp') {
+                            e.preventDefault();
+                            setHighlightedIdx(prev => (prev - 1 + total) % total);
+                          } else if (e.key === 'Enter') {
+                            e.preventDefault();
+                            if (highlightedIdx < courses.length && courses[highlightedIdx]) {
+                              handleSelectCourse(courses[highlightedIdx]!);
+                            } else {
+                              handleSelectOther();
+                            }
+                          } else if (e.key === 'Escape') {
+                            setCourseQuery('');
+                            setHighlightedIdx(0);
+                          }
+                        }}
                         placeholder="Search course catalog (e.g. NPTEL, Database Management System)…"
-                        className="w-full h-10 pl-10 pr-3 rounded-xl bg-surface-container-low text-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary/30"
+                        className={`w-full h-10 pl-10 ${selectedCourse ? 'pr-20 border border-primary/50 bg-primary/5 font-semibold' : 'pr-3 bg-surface-container-low'} rounded-xl text-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary/30`}
                       />
+                      {selectedCourse && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedCourse(undefined);
+                            setCourseQuery('');
+                            setHighlightedIdx(0);
+                          }}
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-primary hover:underline"
+                        >
+                          Change
+                        </button>
+                      )}
                     </div>
 
-                    {courseQuery.trim().length > 0 ? (
+                    {selectedCourse ? null : courseQuery.trim().length > 0 ? (
                       <div className="max-h-48 overflow-y-auto rounded-xl border border-outline-variant/20 divide-y divide-outline-variant/10">
                         {coursesLoading ? (
                           <div className="p-3 text-sm text-on-surface-variant">Loading course catalog…</div>
                         ) : (
                           <>
-                            {courses.map(c => {
-                              const active = selectedCourse?._id === c._id;
+                            {courses.map((c, idx) => {
+                              const highlighted = highlightedIdx === idx;
                               return (
                                 <button
                                   key={c._id}
                                   type="button"
+                                  onMouseEnter={() => setHighlightedIdx(idx)}
                                   onClick={() => handleSelectCourse(c)}
                                   className={`w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-3 transition-colors ${
-                                    active ? 'bg-primary/10 text-primary' : 'hover:bg-surface-container-low'
+                                    highlighted
+                                      ? 'bg-surface-container'
+                                      : 'hover:bg-surface-container-low'
                                   }`}
                                 >
                                   <div className="min-w-0">
@@ -381,19 +424,19 @@ export default function AddAchievementPage() {
                                       {c.category} · {c.verificationMethod === 'issuer_qr' ? 'QR Auto-Verify' : 'Faculty Verify'}
                                     </p>
                                   </div>
-                                  {active && (
-                                    <span className="material-symbols-outlined text-[18px] text-primary shrink-0">
-                                      check_circle
-                                    </span>
-                                  )}
                                 </button>
                               );
                             })}
                             <button
                               type="button"
+                              onMouseEnter={() => setHighlightedIdx(courses.length)}
                               onClick={handleSelectOther}
                               className={`w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-3 transition-colors ${
-                                selectedCourse === null ? 'bg-primary/10 text-primary' : 'hover:bg-surface-container-low'
+                                selectedCourse === null
+                                  ? 'bg-primary/10 text-primary'
+                                  : highlightedIdx === courses.length
+                                  ? 'bg-surface-container'
+                                  : 'hover:bg-surface-container-low'
                               }`}
                             >
                               <div>
@@ -424,21 +467,6 @@ export default function AddAchievementPage() {
                       </div>
                     )}
                   </>
-                )}
-
-                {usesCatalog && selectedCourse && (
-                  <div className="px-3.5 py-2.5 rounded-xl bg-primary/5 border border-primary/20 text-sm flex items-center justify-between gap-2">
-                    <span>
-                      Selected: <strong>{selectedCourse.issuer} — {selectedCourse.name}</strong>
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedCourse(undefined)}
-                      className="text-xs text-primary hover:underline font-semibold"
-                    >
-                      Change
-                    </button>
-                  </div>
                 )}
 
                 {isCustomMode && (
