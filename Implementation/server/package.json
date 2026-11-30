@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "tsx watch --tsconfig tsconfig.json src/server.ts",
-    "build": "tsc --project tsconfig.build.json",
+    "build": "tsc --project tsconfig.build.json && tsc-alias -p tsconfig.build.json",
     "start": "node dist/server.js",
     "lint": "eslint src --ext .ts --max-warnings 0",
     "test": "vitest run",
@@ -52,8 +52,9 @@
     "eslint": "^8.57.0",
     "mongodb-memory-server": "^11.3.0",
     "supertest": "^7.0.0",
+    "tsc-alias": "1.9.12",
     "tsx": "^4.16.2",
-    "typescript": "^5.5.3",
+    "typescript": "5.5.4",
     "vitest": "^2.0.4"
   }
 }
