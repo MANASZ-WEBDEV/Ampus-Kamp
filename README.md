@@ -17,6 +17,7 @@
 - [Client Pages & Routes](#client-pages--routes)
 - [Role-Based Access](#role-based-access)
 - [Feature Modules (F-0 → F-10)](#feature-modules)
+- [Deployment](#deployment)
 - [What's Pending](#whats-pending)
 
 ---
@@ -45,12 +46,13 @@ The platform serves four user roles — **student**, **faculty**, **dept_head**,
 | Auth | JWT in `httpOnly` cookie + bcryptjs |
 | Validation | Zod |
 | AI Extraction | Google Generative AI (Gemini) |
-| File uploads | Multer |
+| File uploads & storage | Multer + Cloudinary |
 | Email / OTP | Nodemailer |
 | CSV import | csv-parse |
+| Caching | node-cache |
 | Cron jobs | node-cron |
 | Rate limiting | express-rate-limit |
-| Security | Helmet, CORS |
+| Security & perf | Helmet, CORS, Compression |
 | Logging | Morgan (structured JSON in prod) |
 | Testing | Vitest + Supertest + mongodb-memory-server |
 
@@ -58,9 +60,11 @@ The platform serves four user roles — **student**, **faculty**, **dept_head**,
 | Layer | Choice |
 |---|---|
 | Framework | React 18 + TypeScript |
-| Build tool | Vite |
-| Routing | React Router v6 (lazy code-split) |
-| Server state | TanStack Query (React Query) |
+| Build tool | Vite + `vite-plugin-pwa` (PWA) |
+| Routing | React Router v7 (lazy code-split) |
+| Server state | TanStack Query v5 (React Query) |
+| Validation | Zod |
+| Charts | Recharts |
 | Styling | Tailwind CSS + Material Symbols Outlined |
 | HTTP client | Axios (`apiClient` wrapper) |
 
@@ -77,8 +81,8 @@ Ampus/
 │   │   │   ├── server.ts            # Entry point, DB connect, cron registration
 │   │   │   ├── routes.ts            # Central route mounting (F-0 → F-10)
 │   │   │   ├── config/              # env, db
-│   │   │   ├── models/              # 18 Mongoose models
-│   │   │   ├── modules/             # 19 feature modules (routes · service · schema)
+│   │   │   ├── models/              # 19 Mongoose models
+│   │   │   ├── modules/             # 20 feature modules (routes · service · schema)
 │   │   │   ├── jobs/                # 6 background cron jobs
 │   │   │   ├── services/            # Shared services (email, AI extraction)
 │   │   │   └── shared/              # Middleware (auth, rate-limit, error handler)
@@ -132,12 +136,15 @@ All variables live in `Implementation/server/.env`. See `.env.example` for the f
 | Variable | Description |
 |---|---|
 | `MONGODB_URI` | MongoDB connection string |
-| `JWT_SECRET` | Secret for signing JWTs |
-| `JWT_EXPIRES_IN` | Token lifetime e.g. `7d` |
+| `JWT_SECRET` | Secret for signing JWTs (≥ 32 chars) |
+| `JWT_EXPIRES_IN` | Token lifetime e.g. `30d` |
 | `PORT` | Server port (default `5000`) |
 | `CLIENT_URL` | Client origin for CORS e.g. `http://localhost:5173` |
-| `GOOGLE_AI_API_KEY` | Gemini API key for Paste-to-Post AI extraction |
-| `SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASS` | Nodemailer OTP email config |
+| `CLOUDINARY_URL` | Cloudinary connection URL for proof & banner uploads |
+| `LLM_API_KEY` | Gemini / Groq API key for Paste-to-Post AI extraction |
+| `LLM_MODEL` | Model identifier e.g. `gemini-3.5-flash-lite` |
+| `EMAIL_HOST / EMAIL_PORT / EMAIL_USER / EMAIL_PASS / EMAIL_FROM` | Nodemailer SMTP config for OTP & notifications |
+| `VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY / VAPID_EMAIL` | Web Push VAPID keys for PWA push notifications |
 | `NODE_ENV` | `development` \| `production` \| `test` |
 
 ---
@@ -176,6 +183,10 @@ Auth is via `httpOnly` cookie (`token`). Protected routes return `401` if not au
 | `PATCH` | `/events/:id/close` | Faculty+ | Close event early |
 | `DELETE` | `/events/:id` | Faculty+ | Delete own event |
 | `POST` | `/events/:id/bookmark` | Student | Toggle bookmark |
+| `GET` | `/proposals` | Auth | List proposals (own for students; all for faculty+) |
+| `POST` | `/proposals` | Auth | Submit an event proposal |
+| `PATCH` | `/proposals/:id/status` | Faculty+ | Update proposal status (`pending`, `under_review`, `approved`, `declined`) |
+| `POST` | `/proposals/:id/comments` | Auth | Add discussion comment on a proposal |
 
 ### F-3 · AI Paste-to-Post
 
@@ -238,8 +249,11 @@ Auth is via `httpOnly` cookie (`token`). Protected routes return `401` if not au
 
 | Method | Path | Auth | Description |
 |---|---|---|---|
-| `GET` | `/analytics/department-ranking` | Dept Head+ | Ranked list of departments by activity points, participation, credentials |
-| `GET` | `/analytics/breakdown/:deptId` | Dept Head+ | Per-department breakdown by category and tier |
+| `GET` | `/analytics/me` | Auth | Logged-in user's activity points summary |
+| `GET` | `/analytics/timeseries` | Auth | Activity points time-series |
+| `GET` | `/analytics/leaderboard` | Auth | Institute-wide leaderboard |
+| `GET` | `/analytics/department-ranking` | Faculty+ | Ranked list of departments by activity points, participation, credentials |
+| `GET` | `/analytics/breakdown/:deptId` | Faculty+ | Per-department breakdown by category and tier (own dept for faculty/dept_head) |
 | `GET` | `/analytics/summary` | Admin | College-wide summary (enrolled, verified, points) |
 | `GET` | `/analytics/export` | Admin | Export analytics as CSV |
 
@@ -270,7 +284,7 @@ Auth is via `httpOnly` cookie (`token`). Protected routes return `401` if not au
 
 ## Database Models
 
-18 Mongoose models in `server/src/models/`:
+19 Mongoose models in `server/src/models/`:
 
 | Model | Purpose |
 |---|---|
@@ -279,6 +293,7 @@ Auth is via `httpOnly` cookie (`token`). Protected routes return `401` if not au
 | `Roster` | Admin-imported enrolment records (enrollmentNo → collegeId mapping) |
 | `Otp` | Time-limited OTP codes for email verification |
 | `Event` | Event document — title, type, eligibility, deadline, coordinators, postedBy, counters |
+| `EventProposal` | Student/club event proposals with review status and discussion comments |
 | `Bookmark` | User ↔ Event bookmark junction |
 | `TeamPost` | Squad formation post for an event — required skills, size, status |
 | `TeamLink` | Join request between two students — status: pending / accepted / declined / expired |
@@ -375,15 +390,22 @@ All pages are lazy-loaded (code-split per route). Auth is enforced by `<Protecte
 | **F-5** People, Looking, Safety | ✅ Done | Skill/branch/year search, looking flags, blocks, reports |
 | **F-6** Registrations | ✅ Done | Solo & team registration, member confirmation, faculty roster + CSV export |
 | **F-7** Credentials & Achievements | ✅ Done | Certificate upload (multer), course catalogue, faculty verification queue, activity points |
-| **F-8** Analytics | ✅ Done (partial) | Department ranking + breakdown wired to real API. Dashboard & leaderboard pages have dummy data pending analytics aggregation endpoints |
+| **F-8** Analytics | ✅ Done | Department ranking, breakdown, `/me`, `/timeseries`, `/leaderboard`, summary & CSV export |
 | **F-9** Notifications & Home Feed | ✅ Done | Paginated notifications, home feed API |
 | **F-10** Admin | ✅ Done | User approve/suspend, audit log, course alias queue, safety reports, platform settings |
 
 ---
 
+## Deployment
+
+- **Client (PWA):** Deployed on **Vercel** (`Implementation/client/vercel.json` rewrites `/api/*` to `https://ampus-api.whymanas.tech/api/*` and falls back to `/index.html`).
+- **Server (REST API):** Deployed on **Render** (`ampus-api.whymanas.tech`), connected to **MongoDB Atlas** and **Cloudinary** for media storage.
+
+---
+
 ## What's Pending
 
-Analytics aggregation endpoints needed to replace dummy data on the Department Dashboard and College Leaderboard pages:
+Optional / future department-cohort analytics endpoints (if needed beyond `/analytics/department-ranking`, `/analytics/breakdown/:deptId`, `/analytics/leaderboard`, and `/analytics/timeseries`):
 
 | Endpoint | Feeds |
 |---|---|
